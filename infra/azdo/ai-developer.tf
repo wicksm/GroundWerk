@@ -76,6 +76,15 @@ resource "azuredevops_area_permissions" "ai_developers" {
   }
 }
 
+# Each PR the AI developer opens needs an approval from a member of Senior Reviewers too, since
+# its program makes this group the PR's required reviewer. You add the group's members by hand,
+# and Terraform leaves them as they are, so the code names no one.
+resource "azuredevops_group" "senior_reviewers" {
+  scope        = data.azuredevops_project.groundwerk.id
+  display_name = "Senior Reviewers"
+  description  = "Approve the AI developer's PRs, each of which needs one of them (AI-5)"
+}
+
 # The pipeline, which you run by hand. It has no CI trigger, so no push can start it, whatever
 # the pushed branch's copy of its YAML says.
 resource "azuredevops_build_definition" "ai_developer" {

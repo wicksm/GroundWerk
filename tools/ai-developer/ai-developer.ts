@@ -70,7 +70,7 @@ const repository = setting("BUILD_REPOSITORY_NAME");
 const repositoryId = setting("BUILD_REPOSITORY_ID");
 const repoDir = setting("BUILD_SOURCESDIRECTORY");
 const tempDir = setting("AGENT_TEMPDIRECTORY");
-const reviewerId = setting("BUILD_REQUESTEDFORID"); // whoever ran the pipeline reviews its PR
+const reviewerId = setting("SENIOR_REVIEWERS_ID"); // the Senior Reviewers group reviews its PR
 const audience = setting("CLAUDE_TOKEN_AUDIENCE");
 const claude = {
   organization: setting("CLAUDE_ORGANIZATION_ID"),
@@ -84,6 +84,9 @@ if (!/^[1-9][0-9]*$/.test(workItemId)) {
 }
 if (!MODELS.includes(model)) {
   fail(`The model must be one of ${MODELS.join(", ")}.`);
+}
+if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(reviewerId)) {
+  fail("SENIOR_REVIEWERS_ID must be the Senior Reviewers group's ID, from Settings' variables.yml.");
 }
 
 // The image links only dotnet into /usr/bin, and the AppHost's build sets up the Aspire CLI with
@@ -404,8 +407,8 @@ if (!links.value.some((link) => link.id === workItemId)) {
   fail(`PR ${pr.pullRequestId} isn't linked to ${kind.toLowerCase()} ${workItemId}.`);
 }
 
-// The person who ran this pipeline reviews the PR, added with no vote as Microsoft's REST
-// reference shows, and as a required reviewer, so the PR can't complete until they approve
+// The Senior Reviewers group reviews the PR, added with no vote as Microsoft's REST reference
+// shows, and as a required reviewer, so the PR can't complete until one of its members approves
 const reviewersPath = `${repoPath}/pullRequests/${pr.pullRequestId}/reviewers`;
 await azureDevOps(`${reviewersPath}/${reviewerId}?api-version=7.1`, "PUT", { vote: 0, id: reviewerId, isRequired: true });
 const prReviewers = await azureDevOps<{ value: { id: string; displayName: string; isRequired?: boolean }[] }>(`${reviewersPath}?api-version=7.1`);
@@ -426,7 +429,7 @@ writeFileSync(
 );
 console.log(`##vso[task.uploadsummary]${summary}`);
 
-// The run fails if whoever ran it isn't the PR's required reviewer, after the summary shows the PR
+// The run fails if Senior Reviewers isn't its required reviewer, after the summary shows the PR
 if (!prReviewers.value.some((reviewer) => reviewer.id.toLowerCase() === reviewerId.toLowerCase() && reviewer.isRequired)) {
-  fail(`PR ${pr.pullRequestId} is open, but Azure DevOps didn't make whoever ran the pipeline its required reviewer.`);
+  fail(`PR ${pr.pullRequestId} is open, but Azure DevOps didn't make the Senior Reviewers group its required reviewer.`);
 }
