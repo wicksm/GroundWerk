@@ -33,9 +33,9 @@ Each part has an ADR in docs/adr, which records the decision and the alternative
 
 GroundWerk is a solo project, run in two-week sprints with AI agents doing part of the development: the AI developer and the Claude Code skill described above. One person is its product owner and tech lead, and plans the work as epics, features and stories on Azure Boards.
 
-- **Sizing.** A story is two or three days of work at most, and a bigger one is split. It's pointed 1, 2, 3 or 5, about 1 for an hour of work and 3 for half a day. Points stay on that scale whoever does the work, so the AI agents' gain is judged by cycle time and throughput, not velocity.
-- **Done.** A story is done when its PR, linked to it, has a person's approval, tests for each behavior change with a green build and SonarQube's quality gate, and an ADR for each design decision. The story closes once its change is live and checked, not when its PR merges. [AGENTS.md](AGENTS.md#definitions-of-ready-and-done) has the full Definitions of Ready and Done.
-- **Metrics.** Story cycle time, from a story going Active to Closed, is measured today, on the project's dashboard in Azure DevOps. PR cycle time, review cycles and the four DORA metrics (delivery lead time, deployment frequency, change failure rate and time to restore) are defined but not measured yet, and the DORA metrics need deploys to production, which GroundWerk doesn't have yet.
+- **Sizing.** Stories are pointed 1, 2, 3 or 5 by size relative to stories already done, and anything over two or three days of work is split. Points stay on that scale whoever does the work, so the AI agents' gain is judged by cycle time and throughput, not velocity.
+- **Done.** A story is done when its PR, linked to it, has a person's approval, tests for each behavior change with a green build and SonarQube's quality gate, and an ADR for each design decision. The story closes once its change is in place and checked, not when its PR merges. [AGENTS.md](AGENTS.md#definitions-of-ready-and-done) has the full Definitions of Ready and Done.
+- **Metrics.** Story cycle time, from a story going Active to Closed, and throughput, the stories and bugs closed each sprint, are measured today, on the project's dashboard in Azure DevOps. PR cycle time, review cycles and DORA's software delivery metrics are defined but not measured yet, and the DORA metrics need deploys to production, which GroundWerk doesn't have yet.
 
 ## Quickstart
 

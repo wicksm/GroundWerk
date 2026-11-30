@@ -38,7 +38,7 @@ Read the code the item touches, then show the developer, briefly:
 
 - What you'll change, file by file, and the tests that will show each acceptance criterion is met.
 - The choices the item leaves open, each with its alternative, and which of them need an ADR in docs/adr, as AGENTS.md's Definition of Done says.
-- A size in story points if it has none, about 1 for an hour of work and 3 for half a day.
+- A size in story points if it has none: 1, 2, 3 or 5, relative to stories already done.
 - Anything that blocks it, such as a criterion you can't meet or a change outside this repo.
 
 Wait. Take the developer's changes to the plan, and set the story points they agree to.
