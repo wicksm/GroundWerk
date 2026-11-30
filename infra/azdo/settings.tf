@@ -41,6 +41,9 @@ resource "azuredevops_git_repository_file" "settings" {
       # The repos Renovate opens upgrade PRs in
       - name: renovateRepositories
         value: '${jsonencode(local.renovate_repositories)}'
+      # The group whose approval each AI developer PR needs, from infra/azdo/ai-developer.tf
+      - name: seniorReviewersId
+        value: ${azuredevops_group.senior_reviewers.group_id}
   EOT
 
   # After main's policy and the permission to push past it, so that every apply can write the file

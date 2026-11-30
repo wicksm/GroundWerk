@@ -77,3 +77,4 @@ jobs:
         env:
           WORK_ITEM_ID: ${{ parameters.workItemId }}
           MODEL: ${{ parameters.model }}
+          SENIOR_REVIEWERS_ID: ${{ variables.seniorReviewersId }}
