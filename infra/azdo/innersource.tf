@@ -1,5 +1,5 @@
 # GroundWerk.InnerSource's packages (CODE-3, CODE-11): feed innersource holds them, and pipeline
-# innersource-ci builds that repo from the ci template in GroundWerk.PipelineTemplates. Each PR
+# build-innersource builds that repo from the ci template in GroundWerk.PipelineTemplates. Each PR
 # build pushes its packages as prereleases, and each version tag's build pushes that version
 # (CICD-13, docs/adr/0009).
 
@@ -18,7 +18,7 @@ data "azuredevops_identity_user" "build_service" {
   search_filter = "AccountName"
 }
 
-# Feed Publisher, so innersource-ci can push the packages and every pipeline can restore them
+# Feed Publisher, so build-innersource can push the packages and every pipeline can restore them
 resource "azuredevops_feed_permission" "innersource_build_service" {
   feed_id             = azuredevops_feed.innersource.id
   project_id          = data.azuredevops_project.groundwerk.id
@@ -42,7 +42,7 @@ resource "azuredevops_build_definition" "innersource_ci" {
   }
 }
 
-# Lets pipeline innersource-ci use the SonarQube Cloud connection, registry-pull and the templates
+# Lets build-innersource use the SonarQube Cloud connection, registry-pull and the templates
 # repo, as build-groundwerk does, so its first run doesn't wait for someone to permit them
 resource "azuredevops_pipeline_authorization" "innersource_ci_sonarqube" {
   project_id  = data.azuredevops_project.groundwerk.id

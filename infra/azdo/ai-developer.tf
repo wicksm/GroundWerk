@@ -1,5 +1,5 @@
 # The AI developer (AI-5): a Claude Agent SDK program in tools/ai-developer that takes one user
-# story or bug to one PR, run by pipeline ai-developer. It signs in as groundwerk-ai-developer
+# story or bug to one PR, run by pipeline run-ai-developer. It signs in as groundwerk-ai-developer
 # through the ai-developer service connection, which you make by hand, since this provider can't
 # make that type yet. It can create branches and open PRs, and it can't push to main or to anyone
 # else's branch, complete a PR, run a pipeline or reach a secret (ADR 0006).

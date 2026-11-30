@@ -1,6 +1,6 @@
 # 8. The PR build runs in the dev image and gates on SonarQube Cloud and gitleaks
 
-Status: Accepted, amended by ADR 0009, which lets pipeline innersource-ci use registry-pull and sonarqube-cloud too
+Status: Accepted, amended by ADR 0009, which lets pipeline build-innersource use registry-pull and sonarqube-cloud too
 
 ## Context
 
@@ -9,10 +9,10 @@ Every change to main should be checked the same way before it merges (CICD-1, CI
 ## Decision
 
 - GroundWerk.PipelineTemplates holds the ci stage, stages/ci.yml, and pipelines extend it at a release tag, so a template change reaches a pipeline only through a PR that moves the tag. Pipeline build-groundwerk extends it, runs on each change to main, and is main's PR build for any change outside docs and Markdown files.
-- The stage is one container job on a Microsoft-hosted agent, in the dev container's image. Pipeline build-image builds that image on each change to it on main and pushes it as build-image to an Azure Container Registry on the Basic tier, and pipelines pin it by digest, so a new image reaches them only through a PR.
+- The stage is one container job on a Microsoft-hosted agent, in the dev container's image. Pipeline publish-build-image builds that image on each change to it on main and pushes it as build-image to an Azure Container Registry on the Basic tier, and pipelines pin it by digest, so a new image reaches them only through a PR.
 - gitleaks scans each of a PR's commits, or the commit a build of main builds, before anything is built or sent to SonarQube Cloud, so a secret never leaves in an analysis. A finding fails the job.
 - build.cs runs inside SonarQube Cloud's analysis and writes Cobertura coverage for it. In a PR build the analysis waits for the quality gate, and a failed gate fails the job. A build of main only reports.
-- The registry has two service connections that sign in with workload identity federation, each as a managed identity of its own. registry-push can push, and only pipeline build-image may use it, only from main. registry-pull can only pull.
+- The registry has two service connections that sign in with workload identity federation, each as a managed identity of its own. registry-push can push, and only pipeline publish-build-image may use it, only from main. registry-pull can only pull.
 - SonarQube Cloud's token belongs to sonarqube-ci, an Entra ID user that exists only for CI, with Execute Analysis on the GroundWerk project, and lasts 90 days. It sits in the sonarqube-cloud service connection, made by hand so the token never reaches Terraform's state.
 - registry-pull and sonarqube-cloud have no Only main check, since PR builds need them. They are the one exception to ADR 0006, and only pipeline build-groundwerk may use them.
 

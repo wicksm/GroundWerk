@@ -1,5 +1,5 @@
 # The identities the pipelines and the AI developer sign in as (IAC-12). An admin created the
-# first ones by hand, and pipeline azdo-terraform manages them all and creates the rest. The
+# first ones by hand, and pipeline apply-azdo-terraform manages them all and creates the rest. The
 # deploy pipelines' identities come in phase 3, when something first deploys.
 
 data "azuread_client_config" "current" {}
@@ -17,7 +17,7 @@ locals {
   admin_role_ids = "8e3af657-a8ff-443c-a75c-2fe8c4bcb635, f58310d9-a9f6-439a-9e8d-f62e7b41a168, 18d7d88d-d35e-4fb5-a5c3-7773c20a72d9"
 }
 
-# Pipeline azdo-terraform's identity, the most powerful in the project, so its apply waits for your approval.
+# Pipeline apply-azdo-terraform's identity, the most powerful in the project, so its apply waits for your approval.
 # It has no owners, so only an admin can change this registration or its federated credential.
 resource "azuread_application_registration" "azdo" {
   display_name = "groundwerk-azdo"
