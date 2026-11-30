@@ -16,7 +16,7 @@ A build on a dev machine should use the same tools, at the same versions, as the
 - The Aspire CLI is installed for ubuntu, at the Aspire.AppHost.Sdk version in global.json, for VS Code's Aspire extension and the AppHost's build. A container job's user gets it through dnx, as on a hosted agent.
 - Every endpoint the AppHost makes has a fixed port, which Aspire labels for VS Code in the dev container, and devcontainer.json leaves every other port unforwarded, so VS Code's Ports tab lists the same ports each run.
 - Claude Code's sign-in and settings, and NuGet's package cache, live in Docker volumes that a rebuild keeps. The dev VM's Azure CLI sign-in and SSH known_hosts are mounted into the container, so az, the Azure DevOps MCP server and git over SSH work as they do on the VM, with the SSH key still forwarded from the developer's own machine.
-- GroundWerk.InnerSource and GroundWerk.PipelineTemplates are worked on in this dev container too, from clones in ~/repos, a third volume. The image makes that folder for ubuntu, since a new volume takes its owner from it. VS Code opens each clone there, so their builds and commits get the same tools and hook, and neither repo needs a dev container of its own.
+- GroundWerk.InnerSource and GroundWerk.PipelineTemplates are worked on in this dev container too, cloned beside GroundWerk. devcontainer.json mounts the dev VM's folder that holds GroundWerk at /workspaces, so the three repos sit side by side, as plain folders on the VM that a rebuild doesn't touch. VS Code opens each clone there, so their builds and commits get the same tools and hook, and neither repo needs a dev container of its own.
 
 ## Alternatives considered
 
@@ -26,11 +26,13 @@ A build on a dev machine should use the same tools, at the same versions, as the
 - One copy of the Aspire CLI for every user, which hung for every user but its owner, since the CLI unpacks its dashboard and orchestrator beside itself and takes a lock there.
 - A script that each clone runs to install the hook, which a clone can skip, or the pre-commit framework, which needs Python and a config file in each repo.
 - A dev container of their own for GroundWerk.InnerSource and GroundWerk.PipelineTemplates, which would pull this image from a registry whose name stays out of the repos (docs/adr/0012), or build it from a copy of the Dockerfile in each repo, which would drift.
+- Their clones in a Docker volume at ~/repos, which a rebuild also keeps, but which puts them apart from GroundWerk and out of sight on the dev VM.
 
 ## Consequences
 
 - To move a tool to a new version, change its version and checksum together. A change to Aspire.AppHost.Sdk in global.json changes ASPIRE_CLI_VERSION in the Dockerfile in the same PR.
 - After a change to .devcontainer, VS Code needs Dev Containers: Rebuild Container.
 - The dev container is a toolchain, not a sandbox. Through the Docker socket and the mounted sign-ins it can do what the dev VM's user can, so Claude Code in it keeps its permission prompts, as on the VM.
+- The container sees all of the folder that holds GroundWerk, so that folder holds only the three repos. initializeCommand stops the container from starting while anything else is there, so a home folder's sign-ins or another project never show up in /workspaces.
 - A commit holding a secret is refused in the container. The hook can be skipped with --no-verify, which AGENTS.md forbids, so only a check in the PR build can make it binding.
 - A container job pulls its image from a registry, so the image has to be in one before a pipeline can run in it.
