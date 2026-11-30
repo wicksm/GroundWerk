@@ -14,14 +14,18 @@
       "dockerDashComposeVersion": "none"
     }
   },
+  // The dev VM's folder that holds GroundWerk, mounted whole, so GroundWerk.InnerSource and
+  // GroundWerk.PipelineTemplates are cloned beside it and open in this image too (docs/adr/0007).
+  "workspaceMount": "source=${localWorkspaceFolder}/..,target=/workspaces,type=bind",
+  "workspaceFolder": "/workspaces/${localWorkspaceFolderBasename}",
+  // Runs on the dev VM in GroundWerk's folder before the container starts, and stops it while the
+  // folder above holds anything but those three repos, since the container sees all of it.
+  "initializeCommand": "! ls -A .. | grep -v -x -e '${localWorkspaceFolderBasename}' -e GroundWerk.InnerSource -e GroundWerk.PipelineTemplates",
   "mounts": [
     // Claude Code's sign-in and settings, kept when the container is rebuilt.
     "source=claude-code-config-${devcontainerId},target=/home/ubuntu/.claude,type=volume",
     // NuGet's package cache, kept when the container is rebuilt.
     "source=nuget-packages,target=/home/ubuntu/.nuget/packages,type=volume",
-    // Clones of GroundWerk.InnerSource and GroundWerk.PipelineTemplates, which open in this image
-    // too, kept when the container is rebuilt (docs/adr/0007).
-    "source=groundwerk-repos,target=/home/ubuntu/repos,type=volume",
     // The dev VM's Azure CLI sign-in, which az and the Azure DevOps MCP server use.
     "source=${localEnv:HOME}/.azure,target=/home/ubuntu/.azure,type=bind",
     // The hosts the dev VM's SSH already trusts, so git over SSH doesn't ask about Azure Repos.

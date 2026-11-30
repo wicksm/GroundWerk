@@ -33,7 +33,7 @@ Each part has an ADR in docs/adr, which records the decision and the alternative
 
 You need Docker and VS Code with the Dev Containers extension, on an x64 machine, since the image is built for x64 only. The dev container has the .NET SDK and every tool this repo uses.
 
-1. Clone the repo, inside WSL if you're on Windows. The dev container mounts ~/.azure and ~/.ssh/known_hosts, for the Azure CLI and SSH, and Docker won't start it if either is missing, so create them if you need to: `mkdir -p ~/.azure ~/.ssh && touch ~/.ssh/known_hosts`.
+1. Clone the repo into a folder of its own, inside WSL if you're on Windows. The dev container mounts ~/.azure and ~/.ssh/known_hosts, for the Azure CLI and SSH, and Docker won't start it if either is missing, so create them if you need to: `mkdir -p ~/.azure ~/.ssh && touch ~/.ssh/known_hosts`.
 2. Open the repo in VS Code and choose **Reopen in Container**.
 3. In the dev container's terminal, build and test with `dotnet run build.cs`, the same command the pipelines run, which puts its output in artifacts/. Every package comes from nuget.org, so the restore needs no sign-in.
 4. Run it with `dotnet run --project src/GroundWerk.AppHost`, which starts the Host as the API and as the jobs and prints a link to the Aspire dashboard, with their traces, metrics and logs. In VS Code, F5 does the same with the debugger attached.
