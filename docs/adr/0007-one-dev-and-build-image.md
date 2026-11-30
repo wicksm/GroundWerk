@@ -16,6 +16,7 @@ A build on a dev machine should use the same tools, at the same versions, as the
 - The Aspire CLI is installed for ubuntu, at the Aspire.AppHost.Sdk version in global.json, for VS Code's Aspire extension and the AppHost's build. A container job's user gets it through dnx, as on a hosted agent.
 - Every endpoint the AppHost makes has a fixed port, which Aspire labels for VS Code in the dev container, and devcontainer.json leaves every other port unforwarded, so VS Code's Ports tab lists the same ports each run.
 - Claude Code's sign-in and settings, and NuGet's package cache, live in Docker volumes that a rebuild keeps. The dev VM's Azure CLI sign-in and SSH known_hosts are mounted into the container, so az, the Azure DevOps MCP server and git over SSH work as they do on the VM, with the SSH key still forwarded from the developer's own machine.
+- GroundWerk.InnerSource and GroundWerk.PipelineTemplates are worked on in this dev container too, from clones in ~/repos, a third volume. The image makes that folder for ubuntu, since a new volume takes its owner from it. VS Code opens each clone there, so their builds and commits get the same tools and hook, and neither repo needs a dev container of its own.
 
 ## Alternatives considered
 
@@ -24,7 +25,7 @@ A build on a dev machine should use the same tools, at the same versions, as the
 - Tools installed on each dev machine, which no pipeline shares and which drift apart.
 - One copy of the Aspire CLI for every user, which hung for every user but its owner, since the CLI unpacks its dashboard and orchestrator beside itself and takes a lock there.
 - A script that each clone runs to install the hook, which a clone can skip, or the pre-commit framework, which needs Python and a config file in each repo.
-- GroundWerk.InnerSource and GroundWerk.PipelineTemplates in this image now, which needs the image in a registry they can pull it from, or a copy of the Dockerfile in each repo, which would drift.
+- A dev container of their own for GroundWerk.InnerSource and GroundWerk.PipelineTemplates, which would pull this image from a registry whose name stays out of the repos (docs/adr/0012), or build it from a copy of the Dockerfile in each repo, which would drift.
 
 ## Consequences
 
