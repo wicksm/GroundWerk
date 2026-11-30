@@ -2,7 +2,7 @@
   "name": "ai-developer",
   "version": "1.0.0",
   "private": true,
-  "description": "Takes one user story or bug tagged ai-developer to one PR, headless, in the ai-developer pipeline (AI-5)",
+  "description": "Takes one user story or bug tagged ai-developer to one PR, headless, in pipeline run-ai-developer (AI-5)",
   "type": "module",
   "engines": {
     "node": ">=24"

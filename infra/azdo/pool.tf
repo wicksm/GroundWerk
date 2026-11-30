@@ -91,7 +91,7 @@ data "azuredevops_agent_queue" "pool" {
   depends_on = [azurerm_managed_devops_pool.pool]
 }
 
-# Pipeline ai-developer runs on the pool (ADR 0006)
+# Pipeline run-ai-developer runs on the pool (ADR 0006)
 resource "azuredevops_pipeline_authorization" "ai_developer_pool" {
   project_id  = data.azuredevops_project.groundwerk.id
   type        = "queue"

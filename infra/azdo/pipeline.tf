@@ -1,4 +1,4 @@
-# Pipeline azdo-terraform: it plans every change on main to infra/azdo or its own YAML as
+# Pipeline apply-azdo-terraform: it plans every change on main to infra/azdo or its own YAML as
 # groundwerk-azdo, and applies it after your approval (IAC-12)
 
 resource "azuredevops_serviceendpoint_azurerm" "azdo" {

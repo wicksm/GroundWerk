@@ -6,14 +6,14 @@ GroundWerk is a starter kit for teams that build .NET 10 services on Azure with 
 
 ```mermaid
 flowchart LR
-    story["Story on the board"] --> ai["AI developer<br>pipeline ai-developer"]
+    story["Story on the board"] --> ai["AI developer<br>pipeline run-ai-developer"]
     story --> person["A person with<br>Claude Code"]
     ai --> pr["Pull request"]
     person --> pr
     renovate["Renovate<br>pipeline run-renovate"] --> pr
     pr --> build["PR build<br>tests, gitleaks,<br>SonarQube Cloud"]
     build -->|"a person approves"| main["main"]
-    main --> terraform["azdo-terraform<br>applies infra/azdo<br>once approved"]
+    main --> terraform["apply-azdo-terraform<br>applies infra/azdo<br>once approved"]
     main --> mirror["mirror-to-github<br>read-only copy<br>on GitHub"]
 ```
 
@@ -27,7 +27,7 @@ Each part has an ADR in docs/adr, which records the decision and the alternative
 - **Dependencies kept current.** Renovate opens the PRs that keep packages and pipeline templates up to date, as its own identity, and builds hold to minimum versions ([ADR 10](docs/adr/0010-renovate-and-minimum-versions.md)).
 - **Shared code by version.** The pipeline templates and the shared packages each have a repo of their own, GroundWerk.PipelineTemplates and GroundWerk.InnerSource, and release by tag, while code that only this solution uses stays a project in it ([ADR 1](docs/adr/0001-one-repo-one-solution.md) and [ADR 9](docs/adr/0009-innersource-packages-and-releases.md)). The packages also go to nuget.org from GitHub through Trusted Publishing, so no key is stored ([ADR 14](docs/adr/0014-releases-go-to-nuget-org-from-github.md)).
 - **A sample app to build on.** One host runs as the API, or as the jobs when started with `--Role=jobs`, and Domain, Application, Infrastructure, Contracts and Database projects are ready for a service's code ([ADR 2](docs/adr/0002-one-host-two-roles.md)). An Aspire AppHost runs it locally ([ADR 3](docs/adr/0003-run-locally-with-the-apphost.md)), and the tests make their own Always Encrypted keys ([ADR 4](docs/adr/0004-tests-make-their-own-always-encrypted-keys.md)).
-- **The AI developer.** It's a Claude Agent SDK program that pipeline ai-developer runs as its own identity. It signs in with workload identity federation instead of stored keys, can push only its own branches, and its PRs go through the same gates and approval as anyone's ([ADR 6](docs/adr/0006-ai-developer-signs-in-with-workload-identities.md)). People can take stories to PRs too, through a Claude Code skill ([ADR 11](docs/adr/0011-stories-go-to-prs-through-a-claude-code-skill.md)).
+- **The AI developer.** It's a Claude Agent SDK program that pipeline run-ai-developer runs as its own identity. It signs in with workload identity federation instead of stored keys, can push only its own branches, and its PRs go through the same gates and approval as anyone's ([ADR 6](docs/adr/0006-ai-developer-signs-in-with-workload-identities.md)). People can take stories to PRs too, through a Claude Code skill ([ADR 11](docs/adr/0011-stories-go-to-prs-through-a-claude-code-skill.md)).
 
 ## How this project is run
 

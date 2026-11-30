@@ -1,5 +1,5 @@
 # Terraform's two inputs, which keep this environment's names out of these files (docs/adr/0012).
-# Pipeline azdo-terraform sets them from variable group azdo. A run by hand asks for them, unless
+# apply-azdo-terraform sets them from variable group azdo. A run by hand asks for them, unless
 # TF_VAR_workload and TF_VAR_sonar_project_key are set.
 
 variable "workload" {

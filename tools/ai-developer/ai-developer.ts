@@ -1,5 +1,5 @@
 // The AI developer (AI-5): takes one user story or bug tagged ai-developer to one PR, headless,
-// in the ai-developer pipeline. The pipeline signs it in as groundwerk-ai-developer through the
+// in pipeline run-ai-developer. The pipeline signs it in as groundwerk-ai-developer through the
 // ai-developer service connection, and this program asks the Azure CLI for two short-lived
 // tokens: one for Azure DevOps, which the agent's git push and MCP server use, and one that
 // Anthropic's workload identity federation exchanges for Claude API access. Nothing it uses is a
@@ -108,7 +108,7 @@ const dotnetFolder = dirname(realpathSync(dotnetOnPath));
 function entraToken(resource: string): string {
   let token = "";
   try {
-    // az comes from PATH. This runs only in the ai-developer pipeline from main, on a fresh agent,
+    // az comes from PATH. This runs only in pipeline run-ai-developer from main, on a fresh agent,
     // where anything that could put another az ahead of it could already run code in the job.
     token = execFileSync("az", ["account", "get-access-token", "--resource", resource, "--query", "accessToken", "--output", "tsv"], { encoding: "utf8" }).trim();
   } catch {

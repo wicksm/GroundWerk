@@ -1,6 +1,6 @@
 # The container registry for the image that .devcontainer builds, which every pipeline's container
 # job runs in (CICD-18, ARC-9, docs/adr/0007). Basic, the smallest tier, at about $5 a month.
-# Pipeline build-image pushes the image, and pipelines pull it by its digest (docs/adr/0008).
+# Pipeline publish-build-image pushes the image, and pipelines pull it by digest (docs/adr/0008).
 
 resource "azurerm_resource_group" "registry" {
   name     = "rg-${var.workload}-registry"
@@ -59,7 +59,7 @@ resource "azurerm_federated_identity_credential" "registry_pull" {
   subject                   = azuredevops_serviceendpoint_azurecr.registry_pull.workload_identity_federation_subject
 }
 
-# registry-push may pull and push. Only pipeline build-image may use it, and only from main.
+# registry-push may pull and push. Only pipeline publish-build-image may use it, and only from main.
 resource "azurerm_user_assigned_identity" "registry_push" {
   name                = "id-${var.workload}-registry-push"
   resource_group_name = azurerm_resource_group.registry.name
@@ -106,7 +106,7 @@ resource "azuredevops_check_branch_control" "registry_push" {
   verify_branch_protection = true
 }
 
-# Pipeline build-image builds the image and pushes it, on each change to it on main
+# Pipeline publish-build-image builds the image and pushes it, on each change to it on main
 resource "azuredevops_build_definition" "build_image" {
   project_id = data.azuredevops_project.groundwerk.id
   name       = "publish-build-image"

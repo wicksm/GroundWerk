@@ -4,13 +4,13 @@ Status: Accepted
 
 ## Context
 
-AI-5 has an AI developer take a user story or bug to a PR with no one watching. It's a Claude Agent SDK program in tools/ai-developer that pipeline ai-developer runs on the project's Managed DevOps Pool. It runs code it writes, since the tests it adds run in dotnet test, so whatever the run can reach, that code can reach too. It has to sign in to Azure DevOps, where a service principal can't have a personal access token, and to the Claude API. It must not be able to push to main, run a pipeline or reach a secret.
+AI-5 has an AI developer take a user story or bug to a PR with no one watching. It's a Claude Agent SDK program in tools/ai-developer that pipeline run-ai-developer runs on the project's Managed DevOps Pool. It runs code it writes, since the tests it adds run in dotnet test, so whatever the run can reach, that code can reach too. It has to sign in to Azure DevOps, where a service principal can't have a personal access token, and to the Claude API. It must not be able to push to main, run a pipeline or reach a secret.
 
 ## Decision
 
 ```mermaid
 flowchart LR
-    person["A person tags<br>the item ai-developer<br>and runs the pipeline"] --> step["Pipeline ai-developer<br>on main, through service<br>connection ai-developer"]
+    person["A person tags<br>the item ai-developer<br>and runs the pipeline"] --> step["Pipeline run-ai-developer<br>on main, through service<br>connection ai-developer"]
     step -->|"workload identity<br>federation"| entra["Entra ID signs in<br>groundwerk-ai-developer"]
     entra -->|"two tokens,<br>about an hour each"| agent["The agent in<br>tools/ai-developer"]
     agent -->|"Claude token,<br>exchanged by Anthropic"| claude["Claude API workspace<br>with a $100<br>monthly limit"]
@@ -22,9 +22,9 @@ flowchart LR
 - It signs in as groundwerk-ai-developer through the ai-developer service connection, of the Azure DevOps type, which uses workload identity federation, so nothing it uses is stored. The pipeline step asks the Azure CLI for two Entra tokens: one for Azure DevOps, which git push and the Azure DevOps MCP server use, and one for the claude-api-audience app registration, which Anthropic's workload identity federation exchanges for Claude API access in the ai-developer Console workspace. That workspace has a $100 monthly spend limit, and the run stops when the credits run out instead of retrying.
 - Its permissions come from the AI Developers group: Readers, plus Create branch and Contribute to pull requests on GroundWerk, Contribute denied on main, and Edit work items. A branch's creator gets Contribute on that branch alone, so it pushes only to branches it made. It can't complete a PR into main, so a person completes its PRs.
 - Each PR it opens needs two approvals: one from a member of Senior Reviewers, the group its program makes the PR's required reviewer, and one from a member of Reviewers, which main's policy requires on every PR. A push to a PR's branch takes back its approvals. Both groups' members are added by hand, and no account is in both, since one account in both would approve its PRs alone.
-- Only pipeline ai-developer may use the connection, and only from main. The pipeline has no CI trigger, so a person runs it by hand, and it takes only an item a person has tagged ai-developer.
+- Only pipeline run-ai-developer may use the connection, and only from main. The pipeline has no CI trigger, so a person runs it by hand, and it takes only an item a person has tagged ai-developer.
 - Each run gives the agent a fixed list of tools and a hook that lets it push only its item's branch and open only that item's PR. These steer the agent, and the Azure DevOps permissions above are the boundary.
-- A push to any branch can start a pipeline with that branch's copy of its YAML, and that copy can add its own triggers. So a pipeline that can reach a secret or a service connection keeps it behind an Only main check. azdo-terraform's service connection already had one, and its HCP token moves from a pipeline variable into the azdo variable group, which gets one too.
+- A push to any branch can start a pipeline with that branch's copy of its YAML, and that copy can add its own triggers. So a pipeline that can reach a secret or a service connection keeps it behind an Only main check. apply-azdo-terraform's service connection already had one, and its HCP token moves from a pipeline variable into the azdo variable group, which gets one too.
 
 ## Alternatives considered
 
