@@ -121,7 +121,7 @@ resource "azuredevops_branch_policy_build_validation" "innersource_ci" {
   blocking   = true
 
   settings {
-    display_name        = "innersource-ci"
+    display_name        = "build-innersource"
     build_definition_id = azuredevops_build_definition.innersource_ci.id
     filename_patterns   = ["/*", "!*.md"]
 

@@ -4,7 +4,7 @@
 resource "azuredevops_serviceendpoint_azurerm" "azdo" {
   project_id                             = data.azuredevops_project.groundwerk.id
   service_endpoint_name                  = "azdo-service-connection"
-  description                            = "Signs pipeline azdo-terraform in as groundwerk-azdo (IAC-12)"
+  description                            = "Signs pipeline apply-azdo-terraform in as groundwerk-azdo (IAC-12)"
   service_endpoint_authentication_scheme = "WorkloadIdentityFederation"
   azurerm_spn_tenantid                   = data.azuread_client_config.current.tenant_id
   azurerm_subscription_id                = data.azurerm_subscription.current.subscription_id
@@ -34,7 +34,7 @@ resource "azuredevops_check_branch_control" "azdo_connection" {
 resource "azuredevops_variable_group" "azdo" {
   project_id   = data.azuredevops_project.groundwerk.id
   name         = "azdo"
-  description  = "Sign-in IDs for pipeline azdo-terraform (IAC-12)"
+  description  = "Sign-in IDs for pipeline apply-azdo-terraform (IAC-12)"
   allow_access = false
 
   variable {
@@ -76,13 +76,13 @@ resource "azuredevops_check_branch_control" "azdo_variables" {
 
 resource "azuredevops_build_definition" "azdo" {
   project_id = data.azuredevops_project.groundwerk.id
-  name       = "azdo-terraform"
+  name       = "apply-azdo-terraform"
 
   repository {
     repo_type   = "TfsGit"
     repo_id     = azuredevops_git_repository.repo["GroundWerk"].id
     branch_name = "refs/heads/main"
-    yml_path    = "pipelines/azdo-terraform.yml"
+    yml_path    = "pipelines/apply-azdo-terraform.yml"
   }
 
   ci_trigger {

@@ -89,13 +89,13 @@ resource "azuredevops_group" "senior_reviewers" {
 # the pushed branch's copy of its YAML says.
 resource "azuredevops_build_definition" "ai_developer" {
   project_id = data.azuredevops_project.groundwerk.id
-  name       = "ai-developer"
+  name       = "run-ai-developer"
 
   repository {
     repo_type   = "TfsGit"
     repo_id     = azuredevops_git_repository.repo["GroundWerk"].id
     branch_name = "refs/heads/main"
-    yml_path    = "pipelines/ai-developer.yml"
+    yml_path    = "pipelines/run-ai-developer.yml"
   }
 
   variable {
