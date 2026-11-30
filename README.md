@@ -29,6 +29,14 @@ Each part has an ADR in docs/adr, which records the decision and the alternative
 - **A sample app to build on.** One host runs as the API, or as the jobs when started with `--Role=jobs`, and Domain, Application, Infrastructure, Contracts and Database projects are ready for a service's code ([ADR 2](docs/adr/0002-one-host-two-roles.md)). An Aspire AppHost runs it locally ([ADR 3](docs/adr/0003-run-locally-with-the-apphost.md)), and the tests make their own Always Encrypted keys ([ADR 4](docs/adr/0004-tests-make-their-own-always-encrypted-keys.md)).
 - **The AI developer.** It's a Claude Agent SDK program that pipeline ai-developer runs as its own identity. It signs in with workload identity federation instead of stored keys, can push only its own branches, and its PRs go through the same gates and approval as anyone's ([ADR 6](docs/adr/0006-ai-developer-signs-in-with-workload-identities.md)). People can take stories to PRs too, through a Claude Code skill ([ADR 11](docs/adr/0011-stories-go-to-prs-through-a-claude-code-skill.md)).
 
+## How this project is run
+
+GroundWerk is a solo project, run in two-week sprints with AI agents doing part of the development: the AI developer and the Claude Code skill described above. One person is its product owner and tech lead, and plans the work as epics, features and stories on Azure Boards.
+
+- **Sizing.** A story is two or three days of work at most, and a bigger one is split. It's pointed 1, 2, 3 or 5, about 1 for an hour of work and 3 for half a day. Points stay on that scale whoever does the work, so the AI agents' gain is judged by cycle time and throughput, not velocity.
+- **Done.** A story is done when its PR, linked to it, has a person's approval, tests for each behavior change with a green build and SonarQube's quality gate, and an ADR for each design decision. The story closes once its change is live and checked, not when its PR merges. [AGENTS.md](AGENTS.md#definitions-of-ready-and-done) has the full Definitions of Ready and Done.
+- **Metrics.** Story cycle time, from a story going Active to Closed, is measured today, on the project's dashboard in Azure DevOps. PR cycle time, review cycles and the four DORA metrics (delivery lead time, deployment frequency, change failure rate and time to restore) are defined but not measured yet, and the DORA metrics need deploys to production, which GroundWerk doesn't have yet.
+
 ## Quickstart
 
 You need Docker and VS Code with the Dev Containers extension, on an x64 machine, since the image is built for x64 only. The dev container has the .NET SDK and every tool this repo uses.
