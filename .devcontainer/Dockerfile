@@ -131,4 +131,5 @@ RUN git config --system core.hooksPath /usr/local/share/git-hooks
 
 # The folders devcontainer.json mounts volumes and files on, made here so ubuntu owns them.
 RUN install -d -o ubuntu -g ubuntu /home/ubuntu/.claude /home/ubuntu/.nuget /home/ubuntu/.nuget/packages \
+    /home/ubuntu/repos \
     && install -d -m 0700 -o ubuntu -g ubuntu /home/ubuntu/.ssh
