@@ -109,13 +109,13 @@ resource "azuredevops_check_branch_control" "registry_push" {
 # Pipeline build-image builds the image and pushes it, on each change to it on main
 resource "azuredevops_build_definition" "build_image" {
   project_id = data.azuredevops_project.groundwerk.id
-  name       = "build-image"
+  name       = "publish-build-image"
 
   repository {
     repo_type   = "TfsGit"
     repo_id     = azuredevops_git_repository.repo["GroundWerk"].id
     branch_name = "refs/heads/main"
-    yml_path    = "pipelines/build-image.yml"
+    yml_path    = "pipelines/publish-build-image.yml"
   }
 
   ci_trigger {

@@ -28,13 +28,13 @@ resource "azuredevops_feed_permission" "innersource_build_service" {
 
 resource "azuredevops_build_definition" "innersource_ci" {
   project_id = data.azuredevops_project.groundwerk.id
-  name       = "innersource-ci"
+  name       = "build-innersource"
 
   repository {
     repo_type   = "TfsGit"
     repo_id     = azuredevops_git_repository.repo["GroundWerk.InnerSource"].id
     branch_name = "refs/heads/main"
-    yml_path    = "pipelines/innersource-ci.yml"
+    yml_path    = "pipelines/build-innersource.yml"
   }
 
   ci_trigger {
