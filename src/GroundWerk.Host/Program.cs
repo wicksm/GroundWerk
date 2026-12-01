@@ -13,4 +13,7 @@ HostLog.Starting(app.Logger, HostVersion.Current, role);
 
 app.MapHealthChecks("/health");
 
+var roleName = role.ToString().ToLowerInvariant();
+app.MapGet("/version", () => new { version = HostVersion.Current, role = roleName });
+
 await app.RunAsync();
