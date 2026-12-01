@@ -1,6 +1,7 @@
 // Checks the AI developer's tool calls before they run, on top of the allowed-tools list in
 // ai-developer.ts, so the agent pushes only its own branch and only opens its PR. Azure DevOps
 // permissions are the real boundary, since dotnet test runs code the agent writes (ADR 0006).
+// printable() keeps what the agent writes from acting as a logging command in the pipeline's log.
 
 export type WorkItemRef = {
   id: string;
@@ -88,4 +89,12 @@ function checkPullRequestWrite(args: Record<string, unknown>, item: WorkItemRef)
   }
 
   return undefined;
+}
+
+// Azure Pipelines runs a ##vso logging command found anywhere in a line of a step's output, and
+// formats a line that starts with ##[. So the program prints the agent's text through this, which
+// turns each ##vso into **vso, as Azure Pipelines does to a commit message it puts in a variable,
+// and indents each line after the first.
+export function printable(text: string): string {
+  return text.replaceAll(/##vso/gi, "**vso").replaceAll(/\r\n?|\n/g, "\n  ");
 }

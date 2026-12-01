@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { refusal } from "./guard.ts";
+import { printable, refusal } from "./guard.ts";
 import type { WorkItemRef } from "./guard.ts";
 
 const story: WorkItemRef = { id: "61", branchPrefix: "story" };
@@ -60,4 +60,23 @@ test("refuses votes, reviewers, auto-complete and other PRs", () => {
   ]) {
     assert.ok(refusal("mcp__ado__repo_pull_request_write", args, story), JSON.stringify(args));
   }
+});
+
+test("makes the agent's text inert in the pipeline's log", () => {
+  // Built here rather than written out, so no line of this file is a logging command
+  const command = `${"#".repeat(2)}vso[task.setvariable variable=GUARD_TEST]changed`;
+  for (const text of [
+    command,
+    `see ${command}`,
+    `#${command}`,
+    `##${command}`,
+    `one\n${command}`,
+    `one\r${command}`,
+    command.toUpperCase(),
+  ]) {
+    const lines = printable(text).split("\n");
+    assert.ok(lines.every((line) => !/##vso/i.test(line)), "a logging command was left in");
+    assert.ok(lines.slice(1).every((line) => line.startsWith("  ")), "a line wasn't indented");
+  }
+  assert.equal(printable("one\r\ntwo\rthree\nfour"), "one\n  two\n  three\n  four");
 });

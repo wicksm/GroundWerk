@@ -67,6 +67,11 @@ jobs:
       - task: AzureCLI@3
         displayName: Run the AI developer
         timeoutInMinutes: 45
+        # Text from the agent can't set a variable or upload a file for the steps after this one
+        # (docs/adr/0006)
+        target:
+          commands: restricted
+          settableVariables: none
         inputs:
           connectionType: azureDevOps
           azureDevOpsServiceConnection: ai-developer
@@ -78,3 +83,12 @@ jobs:
           WORK_ITEM_ID: ${{ parameters.workItemId }}
           MODEL: ${{ parameters.model }}
           SENIOR_REVIEWERS_ID: ${{ variables.seniorReviewersId }}
+
+      # The summary the step above writes, which it can't upload itself
+      - script: |
+          summary="$AGENT_TEMPDIRECTORY/ai-developer-summary.md"
+          if [ -f "$summary" ]; then
+            echo "##vso[task.uploadsummary]$summary"
+          fi
+        displayName: Show the summary on the run
+        condition: succeededOrFailed()

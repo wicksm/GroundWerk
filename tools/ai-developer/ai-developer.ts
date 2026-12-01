@@ -11,7 +11,7 @@ import { delimiter, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { query } from "@anthropic-ai/claude-agent-sdk";
 import type { HookCallback, Options, SDKMessage, SDKResultMessage } from "@anthropic-ai/claude-agent-sdk";
-import { branchPattern, refusal } from "./guard.ts";
+import { branchPattern, printable, refusal } from "./guard.ts";
 import type { WorkItemRef } from "./guard.ts";
 
 const AZURE_DEVOPS = "499b84ac-1321-427f-aa17-267ca6975798"; // Azure DevOps in Entra ID
@@ -329,16 +329,16 @@ function log(message: SDKMessage): void {
   if (message.type === "assistant") {
     for (const block of message.message.content) {
       if (block.type === "text" && block.text.trim()) {
-        console.log(`Claude: ${block.text.trim()}`);
+        console.log(`Claude: ${printable(block.text.trim())}`);
       }
       if (block.type === "tool_use") {
-        console.log(`  ${block.name}${describe(block.input)}`);
+        console.log(printable(`  ${block.name}${describe(block.input)}`));
       }
     }
   }
   // A call the allowlist refused, since the guard logs only its own refusals
   if (message.type === "system" && message.subtype === "permission_denied") {
-    console.log(`##[warning]The allowlist refused that ${message.tool_name} call: ${message.message.split("\n")[0].slice(0, 200)}`);
+    console.log(printable(`##[warning]The allowlist refused that ${message.tool_name} call: ${message.message.split("\n")[0].slice(0, 200)}`));
   }
 }
 
@@ -415,8 +415,9 @@ const prReviewers = await azureDevOps<{ value: { id: string; displayName: string
 
 const url = `https://dev.azure.com/${organization}/${encodeURIComponent(project)}/_git/${encodeURIComponent(repository)}/pullrequest/${pr.pullRequestId}`;
 const reviewers = prReviewers.value.map((reviewer) => `${reviewer.displayName}${reviewer.isRequired ? " (required)" : ""}`).join(", ") || "none";
-console.log(`PR ${pr.pullRequestId}: ${pr.title}\n${url}\nReviewers: ${reviewers}`);
+console.log(`PR ${pr.pullRequestId}: ${printable(pr.title)}\n${url}\nReviewers: ${reviewers}`);
 
+// The pipeline's next step shows this on the run, since this step can't upload a file (ADR 0006)
 const summary = join(tempDir, "ai-developer-summary.md");
 writeFileSync(
   summary,
@@ -427,7 +428,6 @@ writeFileSync(
     `- ${model}, ${result.num_turns} turns, ${cost}, ${minutes} min`,
   ].join("\n"),
 );
-console.log(`##vso[task.uploadsummary]${summary}`);
 
 // The run fails if Senior Reviewers isn't its required reviewer, after the summary shows the PR
 if (!prReviewers.value.some((reviewer) => reviewer.id.toLowerCase() === reviewerId.toLowerCase() && reviewer.isRequired)) {
