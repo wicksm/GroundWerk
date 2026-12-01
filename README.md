@@ -50,7 +50,7 @@ That runs GroundWerk on your machine. Setting it up in your own Azure DevOps org
 
 ## The private Settings repo
 
-The pipelines need a few of this environment's names, such as the container registry's and the agent pool's. They're in Settings, a private repo in the same Azure DevOps project, and the mirror to GitHub skips it. So the public files don't tell anyone which registry or SonarQube Cloud project to look for, and a copy of the kit in another organization gets its own Settings from its own infra/azdo (ADR 12).
+The pipelines need a few of this environment's names, such as the container registry's and the agent pool's. They're in Settings, a private repo in the same Azure DevOps project, and the mirror to GitHub skips it. So the public files don't tell anyone which registry or SonarQube Cloud project to look for, and a copy of the kit in another organization gets its own Settings from its own infra/azdo ([ADR 12](docs/adr/0012-environment-names-come-from-settings.md)).
 
 - **Names, not secrets.** Its variables.yml holds names and one group's ID, and no secrets. They still matter: they pick the pool a job runs on, the registry its image comes from and the group whose approval an AI developer PR needs. The names show in the pipelines' runs and logs, which only the project's members can read.
 - **Terraform writes it.** infra/azdo/settings.tf writes variables.yml, and its next apply puts back any other change. Contributors can read Settings but can't push to it. Its main still has a reviewer policy, since an Only main check on the pipelines' service connections needs a branch policy on every repo a run reads, and Terraform's identity may push past it.
