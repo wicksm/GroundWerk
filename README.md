@@ -48,6 +48,56 @@ You need Docker and VS Code with the Dev Containers extension, on an x64 machine
 
 That runs GroundWerk on your machine. Setting it up in your own Azure DevOps organization, with its Settings repo, identities and infra/bootstrap, isn't written down yet.
 
+## The private Settings repo
+
+The pipelines need a few of this environment's names, such as the container registry's and the agent pool's. They're in Settings, a private repo in the same Azure DevOps project, and the mirror to GitHub skips it. So the public files don't tell anyone which registry or SonarQube Cloud project to look for, and a copy of the kit in another organization gets its own Settings from its own infra/azdo (ADR 12).
+
+- **Names, not secrets.** Its variables.yml holds names and one group's ID, and no secrets. They still matter: they pick the pool a job runs on, the registry its image comes from and the group whose approval an AI developer PR needs. The names show in the pipelines' runs and logs, which only the project's members can read.
+- **Terraform writes it.** infra/azdo/settings.tf writes variables.yml, and its next apply puts back any other change. Contributors can read Settings but can't push to it. Its main still has a reviewer policy, since an Only main check on the pipelines' service connections needs a branch policy on every repo a run reads, and Terraform's identity may push past it.
+- **The pipelines read it as YAML.** A pipeline needs some of these names when it compiles, for a container job's image and a job's pool. Template expressions fill those in, and they see only variables defined in YAML, not those in a variable group or set in the UI. So a pipeline that needs a name adds Settings as a repository resource and its file as a variables template, and reads the name with a template expression, as here for a job's pool:
+
+```yaml
+resources:
+  repositories:
+    - repository: settings
+      type: git
+      name: Settings
+
+variables:
+  - template: variables.yml@settings
+
+jobs:
+  - job: build
+    # Set on the job, since a pipeline's root pool can't hold a template expression
+    pool:
+      name: ${{ variables.pool }}
+```
+
+Each such pipeline also needs an entry in settings.tf's pipeline authorizations, or its first run waits for someone to permit it.
+
+This is variables.yml, with placeholders in place of this environment's values:
+
+```yaml
+# Written by infra/azdo/settings.tf, whose next apply puts back any other change. main has a
+# branch policy, which Terraform's identity may push past.
+variables:
+  # The container registry's login server, from infra/azdo/registry.tf
+  - name: registry
+    value: <registry>.azurecr.io
+  # The Managed DevOps Pool's name, from infra/azdo/pool.tf
+  - name: pool
+    value: <pool>
+  # The key of the SonarQube Cloud project that pipeline build-groundwerk analyzes
+  - name: sonarProjectKey
+    value: <sonar-project-key>
+  # The repos Renovate opens upgrade PRs in
+  - name: renovateRepositories
+    value: '["<project>/<repo1>","<project>/<repo2>"]'
+  # The group whose approval each AI developer PR needs, from infra/azdo/ai-developer.tf
+  - name: seniorReviewersId
+    value: <group-id>
+```
+
 ## Contributing
 
 The repos live in Azure DevOps, and this copy on GitHub is a read-only mirror of main and the tags ([ADR 13](docs/adr/0013-main-and-tags-are-mirrored-to-github.md)), so a pull request opened on GitHub isn't merged. AGENTS.md has the layout, the conventions, how branches, commits and PRs are named, and the Definitions of Done and Ready.
