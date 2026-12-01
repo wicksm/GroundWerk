@@ -24,6 +24,7 @@ flowchart LR
 - Each PR it opens needs two approvals: one from a member of Senior Reviewers, the group its program makes the PR's required reviewer, and one from a member of Reviewers, which main's policy requires on every PR. A push to a PR's branch takes back its approvals. Both groups' members are added by hand, and no account is in both, since one account in both would approve its PRs alone.
 - Only pipeline run-ai-developer may use the connection, and only from main. The pipeline has no CI trigger, so a person runs it by hand, and it takes only an item a person has tagged ai-developer.
 - Each run gives the agent a fixed list of tools and a hook that lets it push only its item's branch and open only that item's PR. These steer the agent, and the Azure DevOps permissions above are the boundary.
+- What the agent writes is untrusted in the run's log too, since Azure Pipelines runs a ##vso logging command found anywhere in a line of a step's output. So the program prints the agent's text with each ##vso turned into **vso, as Azure Pipelines does to a commit message it puts in a variable, and the step that runs the program allows only restricted commands and sets no variables. The step after it uploads the run's summary, which a restricted step can't.
 - A push to any branch can start a pipeline with that branch's copy of its YAML, and that copy can add its own triggers. So a pipeline that can reach a secret or a service connection keeps it behind an Only main check. apply-azdo-terraform's service connection already had one, and its HCP token moves from a pipeline variable into the azdo variable group, which gets one too.
 
 ## Alternatives considered
@@ -36,6 +37,7 @@ flowchart LR
 ## Consequences
 
 - Code the agent runs can read both of its tokens. Each lasts about an hour, and the Claude one can spend only what the workspace's limit allows.
+- Restricted commands still let a step log issues, set its own result and mask values, so code the agent runs could still add warnings or errors to the run or change its step's result. Nothing it prints while that step runs can set a variable, change PATH or upload a file.
 - It can still vote on other people's PRs, since Contribute to pull requests includes voting, but its approval is never enough, since every PR into main also needs an approval from a member of Reviewers.
 - Its program, not a policy, makes Senior Reviewers its PRs' required reviewer, so code the agent runs could take that group off a PR with the token it can read. main's policy, which requires Reviewers, is the limit it can't change.
 - Edit work items is set per area path, and the AI developer's group has it on the project's root area, so it can edit any work item.
