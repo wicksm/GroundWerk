@@ -104,3 +104,14 @@ resource "azuread_service_principal" "renovate" {
   client_id = azuread_application_registration.renovate.client_id
   owners    = [azuread_service_principal.azdo.object_id]
 }
+
+# The feed publisher's identity, which signs in only through the feed-publisher service connection
+# (feed-publisher.tf). groundwerk-azdo becomes the registration's owner when it creates it.
+resource "azuread_application_registration" "feed_publisher" {
+  display_name = "groundwerk-feed-publisher"
+}
+
+resource "azuread_service_principal" "feed_publisher" {
+  client_id = azuread_application_registration.feed_publisher.client_id
+  owners    = [azuread_service_principal.azdo.object_id]
+}
