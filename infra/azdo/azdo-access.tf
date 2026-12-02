@@ -35,3 +35,10 @@ resource "azuredevops_service_principal_entitlement" "renovate" {
   origin_id            = azuread_service_principal.renovate.object_id
   account_license_type = "express" # Basic
 }
+
+# The feed publisher's seat. Stakeholder includes Azure Artifacts at no cost, and the identity needs
+# neither Repos nor Boards. Its permissions are in feed-publisher.tf
+resource "azuredevops_service_principal_entitlement" "feed_publisher" {
+  origin_id            = azuread_service_principal.feed_publisher.object_id
+  account_license_type = "stakeholder"
+}
