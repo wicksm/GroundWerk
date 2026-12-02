@@ -57,7 +57,8 @@ resource "azuredevops_check_required_template" "feed_publisher_connection" {
     for_each = local.feed_publisher_template_tags
     content {
       repository_type = "azuregit"
-      repository_name = "${data.azuredevops_project.groundwerk.name}/GroundWerk.PipelineTemplates"
+      # The check compares the repository's name as the pipeline's resources write it, and build-innersource.yml names it without its project.
+      repository_name = "GroundWerk.PipelineTemplates"
       repository_ref  = "refs/tags/${required_template.value}"
       template_path   = "stages/ci.yml"
     }
