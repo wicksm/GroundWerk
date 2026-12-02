@@ -1,7 +1,7 @@
 # GroundWerk.InnerSource's packages (CODE-3, CODE-11): feed innersource holds them, and pipeline
-# build-innersource builds that repo from the ci template in GroundWerk.PipelineTemplates. Each PR
-# build pushes its packages as prereleases, and each version tag's build pushes that version
-# (CICD-13, docs/adr/0009).
+# build-innersource builds that repo from the ci template in GroundWerk.PipelineTemplates. Each
+# version tag's build pushes that version as feed-publisher, and PR builds push nothing (CICD-13,
+# docs/adr/0009, docs/adr/0015).
 
 # No upstream sources, so the feed holds only GroundWerk.InnerSource's own packages, and every
 # other package comes straight from nuget.org through each repo's nuget.config
@@ -18,11 +18,12 @@ data "azuredevops_identity_user" "build_service" {
   search_filter = "AccountName"
 }
 
-# Feed Publisher, so build-innersource can push the packages and every pipeline can restore them
+# Feed Reader, so every pipeline can restore the packages but no job's own token can push them.
+# feed-publisher.tf's identity pushes instead (docs/adr/0015).
 resource "azuredevops_feed_permission" "innersource_build_service" {
   feed_id             = azuredevops_feed.innersource.id
   project_id          = data.azuredevops_project.groundwerk.id
-  role                = "contributor"
+  role                = "reader"
   identity_descriptor = data.azuredevops_identity_user.build_service.subject_descriptor
 }
 
