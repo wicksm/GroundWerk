@@ -1,6 +1,6 @@
 # 14. Releases also go to nuget.org from GitHub, GroundWerk restores only from there, and only a push job signs in to the feed
 
-Status: Accepted
+Status: Accepted, amended by ADR 0015, which closes the risk its Consequences leave for the feed: only a version tag's build pushes to the feed, as its own identity, and the build service is a Reader
 
 ## Context
 
