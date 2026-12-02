@@ -4,7 +4,7 @@ Status: Accepted
 
 ## Context
 
-The API, the jobs, the ingestors, the poller and the outbox relay share one database. Changing a table they share touches the SQL project, the EF Core mapping, the code that reads or writes it, and their tests.
+The API, the jobs and the outbox relay share one database. Changing a table they share touches the SQL project, the EF Core mapping, the code that reads or writes it, and their tests.
 
 ## Decision
 

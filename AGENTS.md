@@ -16,7 +16,7 @@ How to work in GroundWerk, for people and coding agents. A PR that changes a con
 - `src/GroundWerk.Database`: the SQL project, one file per object, built into a dacpac. It owns the schema: EF Core maps to it and never creates or changes it, so there are no migrations and no EnsureCreated.
 - `src/GroundWerk.Host`: the one ASP.NET Core host, built into one image from one Dockerfile. Its Role setting, api or jobs, picks what a process runs (docs/adr/0002).
 - `src/GroundWerk.AppHost`: the Aspire AppHost, which is how to run the solution locally. It starts the Host as api and as jobs, and phase 2 adds SQL Server, Redis, the Event Hubs emulator and Azurite to it. It's for local runs and tests only, since deploys are Helm and Terraform (docs/adr/0003).
-- `src/GroundWerk.Workers.<Name>`: one project per worker as each arrives: ConnectIngestor, SyncIngestor, TenantIngestor, Poller and OutboxRelay. Workers use Microsoft.Data.SqlClient and never reference Infrastructure or its DbContext.
+- `src/GroundWerk.Workers.<Name>`: one project per worker. The kit's own worker, OutboxRelay, arrives with the outbox. Workers use Microsoft.Data.SqlClient and never reference Infrastructure or its DbContext.
 - `tests/GroundWerk.UnitTests`, with `tests/GroundWerk.IntegrationTests` and `tests/GroundWerk.ContractTests` when they arrive, and k6 scripts in `perf/`.
 - `infra/azdo`: the Terraform that configures Azure DevOps, planned and applied by pipeline apply-azdo-terraform. The service's own Terraform and its Helm charts get folders of their own under `infra/`.
 - `pipelines/`: one YAML file per pipeline, named after it, such as `apply-azdo-terraform.yml`, with steps that more than one pipeline uses in `pipelines/templates`.
