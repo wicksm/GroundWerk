@@ -44,6 +44,9 @@ resource "azuredevops_git_repository_file" "settings" {
       # The group whose approval each AI developer PR needs, from infra/azdo/ai-developer.tf
       - name: seniorReviewersId
         value: ${azuredevops_group.senior_reviewers.group_id}
+      # The areas whose work items the AI developer may edit, from infra/azdo/ai-developer.tf
+      - name: aiDeveloperAreas
+        value: ${join(",", local.ai_developer_areas)}
   EOT
 
   # After main's policy and the permission to push past it, so that every apply can write the file

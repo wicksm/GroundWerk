@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { printable, refusal } from "./guard.ts";
+import { inAreas, printable, refusal } from "./guard.ts";
 import type { WorkItemRef } from "./guard.ts";
 
 const story: WorkItemRef = { id: "61", branchPrefix: "story" };
@@ -59,6 +59,30 @@ test("refuses votes, reviewers, auto-complete and other PRs", () => {
     { ...pullRequest, forkSourceRepositoryId: "elsewhere" },
   ]) {
     assert.ok(refusal("mcp__ado__repo_pull_request_write", args, story), JSON.stringify(args));
+  }
+});
+
+test("allows reading work items", () => {
+  assert.equal(refusal("mcp__ado__wit_work_item", { action: "get", id: 61, project: "Project" }, story), undefined);
+  assert.equal(refusal("mcp__ado__wit_work_item", { action: "list_comments", workItemId: 61 }, story), undefined);
+});
+
+test("refuses any work item action that isn't a read", () => {
+  for (const args of [{ action: "update", id: 62 }, { action: "add_child", parentId: 62 }, { action: "GET", id: 62 }, {}]) {
+    assert.ok(refusal("mcp__ado__wit_work_item", args, story), JSON.stringify(args));
+  }
+});
+
+test("allows an item in a listed area or under one", () => {
+  assert.equal(inAreas("Project\\AI", "Project", ["AI"]), true);
+  assert.equal(inAreas("project\\ai", "Project", ["AI"]), true);
+  assert.equal(inAreas("Project\\AI\\Agents", "Project", ["AI"]), true);
+  assert.equal(inAreas("Project\\Platform", "Project", ["AI", "Platform"]), true);
+});
+
+test("refuses an item outside the listed areas", () => {
+  for (const areaPath of ["Project", "Project\\Platform", "Project\\AIX", "Project\\AIX\\Agents", "Other\\AI", "AI"]) {
+    assert.equal(inAreas(areaPath, "Project", ["AI"]), false, areaPath);
   }
 });
 

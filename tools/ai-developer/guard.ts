@@ -1,6 +1,7 @@
 // Checks the AI developer's tool calls before they run, on top of the allowed-tools list in
-// ai-developer.ts, so the agent pushes only its own branch and only opens its PR. Azure DevOps
-// permissions are the real boundary, since dotnet test runs code the agent writes (ADR 0006).
+// ai-developer.ts, so the agent pushes only its own branch, only opens its PR and only reads work
+// items. Azure DevOps permissions are the real boundary, since dotnet test runs code the agent
+// writes (ADR 0006).
 // printable() keeps what the agent writes from acting as a logging command in the pipeline's log.
 
 export type WorkItemRef = {
@@ -25,6 +26,32 @@ export function refusal(toolName: string, input: unknown, item: WorkItemRef): st
 
   if (toolName === "mcp__ado__repo_pull_request_write") {
     return checkPullRequestWrite(args, item);
+  }
+
+  if (toolName === "mcp__ado__wit_work_item") {
+    return checkWorkItem(args);
+  }
+
+  return undefined;
+}
+
+// Whether an item's area path is one of the areas, written project\area, or under one, ignoring
+// case, as Azure DevOps does
+export function inAreas(areaPath: string, project: string, areas: readonly string[]): boolean {
+  const path = areaPath.toLowerCase();
+  return areas.some((area) => {
+    const listed = `${project}\\${area}`.toLowerCase();
+    return path === listed || path.startsWith(`${listed}\\`);
+  });
+}
+
+// The actions of @azure-devops/mcp's wit_work_item that only read. Any other, such as one a
+// later version adds, is refused until it's added here.
+const workItemReads = ["get", "get_batch", "list_comments", "my", "list_revisions", "list_for_iteration", "get_type"];
+
+function checkWorkItem(args: Record<string, unknown>): string | undefined {
+  if (typeof args.action !== "string" || !workItemReads.includes(args.action)) {
+    return "You may only read work items. This program sets your item Active, and a person changes the rest.";
   }
 
   return undefined;
