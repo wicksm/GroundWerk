@@ -66,11 +66,21 @@ resource "azuredevops_git_permissions" "ai_developers_main" {
   }
 }
 
-# Linking a PR to its work item needs Edit work items, which Readers don't have
+# The areas under the project's root whose work items the AI developer may edit. A story or bug for
+# the AI developer goes in one of these areas. Linking a PR to its work item needs Edit work
+# items, which Readers don't have, so the group gets it in these areas alone, as Renovate's gets
+# it in Platform alone. settings.tf writes this list to Settings for the program, which refuses
+# an item in any other area (docs/adr/0006).
+locals {
+  ai_developer_areas = ["AI"]
+}
+
 resource "azuredevops_area_permissions" "ai_developers" {
+  for_each = toset(local.ai_developer_areas)
+
   project_id = data.azuredevops_project.groundwerk.id
   principal  = azuredevops_group.ai_developers.descriptor
-  path       = "/"
+  path       = "/${each.value}"
   permissions = {
     WORK_ITEM_WRITE = "Allow"
   }

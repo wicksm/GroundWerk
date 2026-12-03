@@ -11,7 +11,7 @@ import { delimiter, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { query } from "@anthropic-ai/claude-agent-sdk";
 import type { HookCallback, Options, SDKMessage, SDKResultMessage } from "@anthropic-ai/claude-agent-sdk";
-import { branchPattern, printable, refusal } from "./guard.ts";
+import { branchPattern, inAreas, printable, refusal } from "./guard.ts";
 import type { WorkItemRef } from "./guard.ts";
 
 const AZURE_DEVOPS = "499b84ac-1321-427f-aa17-267ca6975798"; // Azure DevOps in Entra ID
@@ -71,6 +71,8 @@ const repositoryId = setting("BUILD_REPOSITORY_ID");
 const repoDir = setting("BUILD_SOURCESDIRECTORY");
 const tempDir = setting("AGENT_TEMPDIRECTORY");
 const reviewerId = setting("SENIOR_REVIEWERS_ID"); // the Senior Reviewers group reviews its PR
+// The areas under the project's root whose work items it may edit, from infra/azdo/ai-developer.tf
+const areas = (process.env.AI_DEVELOPER_AREAS ?? "").split(",").map((area) => area.trim());
 const audience = setting("CLAUDE_TOKEN_AUDIENCE");
 const claude = {
   organization: setting("CLAUDE_ORGANIZATION_ID"),
@@ -87,6 +89,10 @@ if (!MODELS.includes(model)) {
 }
 if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(reviewerId)) {
   fail("SENIOR_REVIEWERS_ID must be the Senior Reviewers group's ID, from Settings' variables.yml.");
+}
+// An unset Settings variable reaches the program as its own $(name)
+if (areas.some((area) => !area || area.includes("$(") || area.includes("\\"))) {
+  fail("AI_DEVELOPER_AREAS must list the areas whose work items the AI developer may edit, from Settings' variables.yml.");
 }
 
 // The image links only dotnet into /usr/bin, and the AppHost's build sets up the Aspire CLI with
@@ -136,11 +142,12 @@ async function azureDevOps<T>(path: string, method = "GET", body?: unknown, cont
 // The AI developer takes only a user story or bug that a person has tagged ai-developer
 type WorkItem = { fields: Record<string, string | undefined> };
 const workItem = await azureDevOps<WorkItem>(
-  `${encodeURIComponent(project)}/_apis/wit/workitems/${workItemId}?fields=System.WorkItemType,System.Title,System.State,System.Tags&api-version=7.1`,
+  `${encodeURIComponent(project)}/_apis/wit/workitems/${workItemId}?fields=System.WorkItemType,System.Title,System.State,System.Tags,System.AreaPath&api-version=7.1`,
 );
 const type = workItem.fields["System.WorkItemType"] ?? "";
 const title = workItem.fields["System.Title"] ?? "";
 const state = workItem.fields["System.State"] ?? "";
+const areaPath = workItem.fields["System.AreaPath"] ?? "";
 const tags = (workItem.fields["System.Tags"] ?? "").split(";").map((tag) => tag.trim().toLowerCase());
 
 const branchPrefix = type === "User Story" ? "story" : type === "Bug" ? "bug" : fail(`Work item ${workItemId} is a ${type}. The AI developer takes user stories and bugs.`);
@@ -150,6 +157,12 @@ if (!tags.includes("ai-developer")) {
 }
 if (["Resolved", "Closed", "Removed"].includes(state)) {
   fail(`${kind} ${workItemId} is ${state}.`);
+}
+// The group may edit work items only in these areas. This stops the run before the Claude token
+// exchange, any change to the item and the agent (docs/adr/0006).
+if (!inAreas(areaPath, project, areas)) {
+  const listed = areas.map((area) => `${project}\\${area}`).join(", ");
+  fail(`${kind} ${workItemId} is in area ${areaPath}, and the AI developer takes items only in ${listed} (infra/azdo/ai-developer.tf).`);
 }
 const item: WorkItemRef = { id: workItemId, branchPrefix };
 const branch = `${branchPrefix}/${workItemId}-<short-name>`;

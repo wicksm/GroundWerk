@@ -83,6 +83,7 @@ jobs:
           WORK_ITEM_ID: ${{ parameters.workItemId }}
           MODEL: ${{ parameters.model }}
           SENIOR_REVIEWERS_ID: ${{ variables.seniorReviewersId }}
+          AI_DEVELOPER_AREAS: $(aiDeveloperAreas)
 
       # The summary the step above writes, which it can't upload itself
       - script: |
