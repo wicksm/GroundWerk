@@ -16,22 +16,28 @@ trigger:
 pool:
   vmImage: ubuntu-24.04
 
-steps:
-  # Without labels for the pipeline's or the base image's details, like the image before it
-  - task: Docker@2
-    displayName: Build and push the image
-    inputs:
-      command: buildAndPush
-      containerRegistry: registry-push
-      repository: build-image
-      Dockerfile: .devcontainer/Dockerfile
-      tags: $(Build.SourceVersion)
-      addPipelineData: false
-      addBaseImageData: false
+stages:
+  - stage: image
+    displayName: Build image
+    jobs:
+      - job: image
+        displayName: Publish the image
+        steps:
+          # Without labels for the pipeline's or the base image's details, like the image before it
+          - task: Docker@2
+            displayName: Build and push the image
+            inputs:
+              command: buildAndPush
+              containerRegistry: registry-push
+              repository: build-image
+              Dockerfile: .devcontainer/Dockerfile
+              tags: $(Build.SourceVersion)
+              addPipelineData: false
+              addBaseImageData: false
 
-  - bash: |
-      set -euo pipefail
-      image="$(docker image ls --format '{{.Repository}}:{{.Tag}}' \
-        --filter "reference=*/build-image:$BUILD_SOURCEVERSION")"
-      echo "Digest: $(docker image inspect --format '{{index .RepoDigests 0}}' "$image")"
-    displayName: Print the image's digest
+          - bash: |
+              set -euo pipefail
+              image="$(docker image ls --format '{{.Repository}}:{{.Tag}}' \
+                --filter "reference=*/build-image:$BUILD_SOURCEVERSION")"
+              echo "Digest: $(docker image inspect --format '{{index .RepoDigests 0}}' "$image")"
+            displayName: Print the image's digest
