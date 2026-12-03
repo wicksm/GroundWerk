@@ -35,6 +35,6 @@ flowchart LR
 
 - A PR, its YAML and its code can't push to the feed: the build service is a Reader, and the connection refuses a PR's run. This closes the risk that ADR 0014's Consequences left for the feed.
 - Terraform's own identity, groundwerk-azdo, is a Project Collection Administrator, which Azure DevOps makes an owner of every feed, so apply-azdo-terraform could still push. That identity's reach is a decision of its own.
-- A new tag of the ci template has to be in feed-publisher.tf's list before a repo that pushes moves its pin to it, or that repo's next release fails the connection's check until Terraform adds the tag. AGENTS.md says so, and Renovate's PR that moves the pin is the reminder.
+- A new tag of the ci template has to be in feed-publisher.tf's list before a repo that pushes moves its pin to it, or that repo's next release fails the connection's check until Terraform adds the tag. infra/azdo/settings.tf writes the list to Settings, for build-innersource to pass to the ci template from v3.1.0 on, so the PR that moves the pin fails its own build until the tag is listed, rather than the release.
 - Trying a change before it's released means building it with build.cs and restoring it from artifacts/packages, since no PR build pushes prereleases now. The PR prereleases already in the feed stay, as nothing deletes them.
 - A release still reaches nuget.org only through the mirror and GitHub's workflow, which this decision doesn't change.

@@ -8,9 +8,11 @@
 # The ci template's tags whose stages/ci.yml may use the connection. A Required template check goes
 # by the ref's name (the wiki page "Required template check with two entries"), so add a new tag of
 # the template here before a repo that pushes moves its pin to it, or that repo's next release
-# fails the check.
+# fails the check. settings.tf writes the list to Settings as feedPublisherTemplateRefs, for
+# build-innersource to pass to the ci template, so the PR that moves its pin fails until the tag is
+# here. A tag comes off the list once no pipeline that pushes pins it.
 locals {
-  feed_publisher_template_tags = ["v3.0.0"]
+  feed_publisher_template_tags = ["v3.0.0", "v3.1.0"]
 }
 
 # Like AI Developers and Renovate, the feed publisher has a group of its own, which holds its role
