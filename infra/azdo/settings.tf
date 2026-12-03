@@ -47,6 +47,10 @@ resource "azuredevops_git_repository_file" "settings" {
       # The areas whose work items the AI developer may edit, from infra/azdo/ai-developer.tf
       - name: aiDeveloperAreas
         value: ${join(",", local.ai_developer_areas)}
+      # The ci template's refs that feed-publisher's Required template check allows, from
+      # infra/azdo/feed-publisher.tf, for build-innersource to check its pin against
+      - name: feedPublisherTemplateRefs
+        value: '${join(" ", [for tag in local.feed_publisher_template_tags : "refs/tags/${tag}"])}'
   EOT
 
   # After main's policy and the permission to push past it, so that every apply can write the file
