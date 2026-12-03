@@ -4,7 +4,7 @@
 
 locals {
   environments = {
-    azdo = "Pipeline apply-azdo-terraform's apply waits here for your approval (IAC-12)"
+    azdo = "Pipeline apply-azdo-terraform's apply waits here for a Reviewer to approve it, never the run's requester (IAC-12)"
     ci   = "Built each time you start work and torn down after (COST-3)"
     dv   = "Brought up on demand for dev testing (IAC-10)"
     qa   = "Merged code for the teams testing against it, from phase 5 (CICD-23)"
@@ -20,20 +20,21 @@ resource "azuredevops_environment" "env" {
   description = each.value
 }
 
-# You're the only real person, so you approve your own runs, while your second user approves PRs
 data "azuredevops_group" "project_administrators" {
   project_id = data.azuredevops_project.groundwerk.id
   name       = "Project Administrators"
 }
 
+# A member of the Reviewers group approves each run into azdo, st and pr, and the run's requester
+# can't, so no one approves a change they started (docs/adr/0016)
 resource "azuredevops_check_approval" "env" {
   for_each             = toset(["azdo", "st", "pr"])
   project_id           = data.azuredevops_project.groundwerk.id
   target_resource_id   = azuredevops_environment.env[each.key].id
   target_resource_type = "environment"
 
-  approvers             = [data.azuredevops_group.project_administrators.origin_id]
-  requester_can_approve = true
+  approvers             = [azuredevops_group.reviewers.origin_id]
+  requester_can_approve = false
   instructions          = "Check what this run will change before you approve it."
 }
 
