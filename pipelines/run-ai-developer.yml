@@ -27,69 +27,72 @@ resources:
 variables:
   - template: variables.yml@settings
 
-jobs:
-  - job: ai_developer
-    displayName: Take the item to a PR
-    timeoutInMinutes: 60
-    # Set on the job, since a pipeline's root pool can't hold a template expression
-    pool:
-      name: ${{ variables.pool }}
-    steps:
-      # The whole history and its tags, so the agent can read git log and the build's version
-      # comes out right
-      - checkout: self
-        fetchDepth: 0
-        fetchTags: true
+stages:
+  - stage: ai_developer
+    displayName: AI developer
+    jobs:
+      - job: ai_developer
+        displayName: Take the item to a PR
+        timeoutInMinutes: 60
+        # Set on the job, since a pipeline's root pool can't hold a template expression
+        pool:
+          name: ${{ variables.pool }}
+        steps:
+          # The whole history and its tags, so the agent can read git log and the build's version
+          # comes out right
+          - checkout: self
+            fetchDepth: 0
+            fetchTags: true
 
-      # No .NET SDK install: global.json picks one of the image's .NET 10 SDKs
-      - task: UseNode@1
-        displayName: Install Node.js 24
-        inputs:
-          version: 24.x
+          # No .NET SDK install: global.json picks one of the image's .NET 10 SDKs
+          - task: UseNode@1
+            displayName: Install Node.js 24
+            inputs:
+              version: 24.x
 
-      # TEST-11's tests start SQL Server 2025 in Docker with Testcontainers, so the agent needs
-      # Docker to run them before it opens a PR
-      - script: |
-          docker info --format 'Docker {{.ServerVersion}}'
-          time docker pull --quiet mcr.microsoft.com/mssql/server:2025-latest
-        displayName: Check Docker and time the SQL Server image pull
+          # TEST-11's tests start SQL Server 2025 in Docker with Testcontainers, so the agent needs
+          # Docker to run them before it opens a PR
+          - script: |
+              docker info --format 'Docker {{.ServerVersion}}'
+              time docker pull --quiet mcr.microsoft.com/mssql/server:2025-latest
+            displayName: Check Docker and time the SQL Server image pull
 
-      # The lockfile pins every package, and no package's install script runs
-      - script: npm ci --omit=dev --ignore-scripts
-        displayName: Install the AI developer
-        workingDirectory: tools/ai-developer
+          # The lockfile pins every package, and no package's install script runs
+          - script: npm ci --omit=dev --ignore-scripts
+            displayName: Install the AI developer
+            workingDirectory: tools/ai-developer
 
-      # Restores the solution's packages before the agent starts. They all come from nuget.org, which
-      # needs no sign-in (docs/adr/0014).
-      - script: dotnet restore GroundWerk.slnx
-        displayName: Restore the packages
+          # Restores the solution's packages before the agent starts. They all come from nuget.org, which
+          # needs no sign-in (docs/adr/0014).
+          - script: dotnet restore GroundWerk.slnx
+            displayName: Restore the packages
 
-      - task: AzureCLI@3
-        displayName: Run the AI developer
-        timeoutInMinutes: 45
-        # Text from the agent can't set a variable or upload a file for the steps after this one
-        # (docs/adr/0006)
-        target:
-          commands: restricted
-          settableVariables: none
-        inputs:
-          connectionType: azureDevOps
-          azureDevOpsServiceConnection: ai-developer
-          scriptType: bash
-          scriptLocation: inlineScript
-          inlineScript: node ai-developer.ts
-          workingDirectory: tools/ai-developer
-        env:
-          WORK_ITEM_ID: ${{ parameters.workItemId }}
-          MODEL: ${{ parameters.model }}
-          SENIOR_REVIEWERS_ID: ${{ variables.seniorReviewersId }}
-          AI_DEVELOPER_AREAS: $(aiDeveloperAreas)
+          - task: AzureCLI@3
+            displayName: Run the AI developer
+            timeoutInMinutes: 45
+            # Text from the agent can't set a variable or upload a file for the steps after this one
+            # (docs/adr/0006)
+            target:
+              commands: restricted
+              settableVariables: none
+            inputs:
+              connectionType: azureDevOps
+              azureDevOpsServiceConnection: ai-developer
+              scriptType: bash
+              scriptLocation: inlineScript
+              inlineScript: node ai-developer.ts
+              workingDirectory: tools/ai-developer
+            env:
+              WORK_ITEM_ID: ${{ parameters.workItemId }}
+              MODEL: ${{ parameters.model }}
+              SENIOR_REVIEWERS_ID: ${{ variables.seniorReviewersId }}
+              AI_DEVELOPER_AREAS: $(aiDeveloperAreas)
 
-      # The summary the step above writes, which it can't upload itself
-      - script: |
-          summary="$AGENT_TEMPDIRECTORY/ai-developer-summary.md"
-          if [ -f "$summary" ]; then
-            echo "##vso[task.uploadsummary]$summary"
-          fi
-        displayName: Show the summary on the run
-        condition: succeededOrFailed()
+          # The summary the step above writes, which it can't upload itself
+          - script: |
+              summary="$AGENT_TEMPDIRECTORY/ai-developer-summary.md"
+              if [ -f "$summary" ]; then
+                echo "##vso[task.uploadsummary]$summary"
+              fi
+            displayName: Show the summary on the run
+            condition: succeededOrFailed()
