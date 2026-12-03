@@ -1,5 +1,6 @@
 # Pipeline apply-azdo-terraform: it plans every change on main to infra/azdo or its own YAML as
-# groundwerk-azdo, and applies it after your approval (IAC-12)
+# groundwerk-azdo, and applies it once a member of the Reviewers group approves, which the run's
+# requester can't (IAC-12, docs/adr/0016)
 
 resource "azuredevops_serviceendpoint_azurerm" "azdo" {
   project_id                             = data.azuredevops_project.groundwerk.id

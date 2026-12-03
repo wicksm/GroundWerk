@@ -17,7 +17,8 @@ locals {
   admin_role_ids = "8e3af657-a8ff-443c-a75c-2fe8c4bcb635, f58310d9-a9f6-439a-9e8d-f62e7b41a168, 18d7d88d-d35e-4fb5-a5c3-7773c20a72d9"
 }
 
-# Pipeline apply-azdo-terraform's identity, the most powerful in the project, so its apply waits for your approval.
+# Pipeline apply-azdo-terraform's identity, the most powerful in the project, so its apply waits for a
+# member of the Reviewers group to approve it, and the run's requester can't (docs/adr/0016).
 # It has no owners, so only an admin can change this registration or its federated credential.
 resource "azuread_application_registration" "azdo" {
   display_name = "groundwerk-azdo"
