@@ -1,0 +1,22 @@
+# Stored credentials
+
+Each credential that GroundWerk stores, or that an outside service holds for it. No value is ever written here.
+
+Pipeline check-credential-expiry reads the table below every Monday at 12:00 UTC and fails, naming each credential, when one expires within 14 days, so its failure emails the developer. Each time you renew a credential, update its date here.
+
+| Credential | Where it's kept | Who renews it, and how | Expires |
+|---|---|---|---|
+| HCP Terraform's team token | Secret TF_TOKEN_app_terraform_io in variable group azdo | The developer: make a new team token in HCP Terraform with an end date, replace the secret's value in the variable group, then delete the old token | 2026-12-30 |
+| SonarQube Cloud's analysis token | Service connection sonarqube-cloud | The developer: signed in to SonarQube Cloud as the CI-only user, make a token good for 90 days, put it in the service connection, then revoke the old one | 2027-02-13 |
+| Azure DevOps token sonarqube-cloud, for SonarQube Cloud's PR decoration | SonarQube Cloud's settings for the organization | The developer, whose personal access token it is: extend its end date in Azure DevOps, which keeps its value | 2027-01-25 |
+| Azure DevOps token claude-boards, for Claude's threads | A network secret in Claude's cloud environment, which adds it to each call so Claude never sees it | The developer, whose personal access token it is: extend its end date in Azure DevOps, which keeps its value | 2027-01-04 |
+| The mirror's three GitHub deploy keys | Secure files github-mirror-GroundWerk, github-mirror-GroundWerk.PipelineTemplates and github-mirror-GroundWerk.InnerSource | The developer, to replace one: make a new key pair, add its public key to that GitHub repo's deploy keys with write access, replace the secure file, then delete the old key | Doesn't expire |
+
+## Sign-ins with nothing that expires
+
+These sign in without a stored credential:
+
+- The service connections that sign in with workload identity federation: azdo-service-connection, registry-pull, registry-push, ai-developer, renovate and feed-publisher.
+- The AI developer's Claude API access, which Anthropic grants in exchange for an Entra token (docs/adr/0006).
+- nuget.org, through Trusted Publishing from the GitHub copy of GroundWerk.InnerSource, whose environment keeps only the nuget.org account's name, as a secret (docs/adr/0014).
+- The container registry's two managed identities.

@@ -54,6 +54,7 @@ Project references point inward: Host references Infrastructure, Infrastructure 
 - The Host sets up OpenTelemetry with `builder.AddTelemetry()` from the GroundWerk.Telemetry package, so a `[LoggerMessage]` method's values become fields of its log record, and each role's traces, metrics and logs show on the AppHost's dashboard.
 - Generic names only: no company, product or customer names in code, configuration or docs, since main is mirrored to a public repo.
 - No secrets in the repo: no tokens, keys, passwords or connection strings that hold them. Configuration reads them from the environment or Key Vault. The dev container's pre-commit hook refuses a commit that holds one, so take the secret out rather than skip the hook with `--no-verify`.
+- docs/credentials.md lists each stored credential and when it expires, and holds no secret value. Update a credential's row in the change that adds or renews it.
 - EF Core's mapping rules go in this file before the first entity.
 
 ## Tests
