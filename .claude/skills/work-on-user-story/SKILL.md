@@ -16,6 +16,7 @@ Take work item $ARGUMENTS in project GroundWerk from Azure Boards to a completed
 - Code only through the story-coder subagent, as step 4 says. Claude Code applies this file's model only to the turn that starts it, and the subagent keeps the same model and effort for as long as it codes.
 - Every change you make to a work item gets a comment of one line, starting "via Claude:", that says what changed, since the change shows under the developer's name.
 - Never vote on, approve or complete a PR, never bypass a policy, never run a pipeline, never print a token, and never change a work item except as these steps say.
+- Never show a sign-in name or an email address, and never amend a pushed commit or force-push.
 - Where a step says wait, stop until the developer answers.
 
 ## 1. Read the work item
@@ -30,7 +31,7 @@ Read it and its parent, and show the developer its type, title, state, iteration
 - If any tracked file has changes, stop and say so. Otherwise switch to main, pull, and run `git fetch --prune`.
 - Look for a branch for this ID, `story/<ID>-` or `bug/<ID>-` with any short name, here and on origin. If there is one, switch to it, read its commits and its PR, if it has one, and pick up where they leave off.
 - Otherwise create `story/<ID>-<short-name>` for a user story or `bug/<ID>-<short-name>` for a bug from main, where `<short-name>` is two to four lowercase words joined by hyphens.
-- Once the branch exists, set the work item's State to Active if it's New, and do the same for its Feature and the Feature's Epic.
+- Once the branch exists, set the work item's State to Active if it's New. If its Iteration Path is the project's root, set it to the team's current iteration, which you find by listing the team's iterations with the timeframe current, and say so in its comment. Set its Feature, and the Feature's Epic, Active if it's New or Closed. Leave a Removed one as it is, and tell the developer.
 
 ## 3. Plan it with the developer
 
@@ -53,13 +54,15 @@ When the developer says the change is right, stage only the files it changed, co
 
 ## 5. Open the PR
 
+Before you open it, check the change against AGENTS.md's Definition of Done, and that each choice the description will list is recorded where it belongs: a design decision in an ADR that names its alternative, a convention in AGENTS.md, and a workaround in a comment where it's made. If one isn't, say so and wait.
+
 Open one PR from the branch into main, or update the one it already has:
 
 - Title it `<Type> <ID>: <what it does>`, as AGENTS.md says, link it to the work item, and add azure-reviewer as a reviewer.
-- Write its description in this order: a paragraph starting "Before:" on what a reader saw before the change, one starting "After:" on what they see now, the work item's title and each acceptance criterion with how the PR meets it, each choice made with the alternative it was chosen over, and the tests added with the build's test count.
+- Write its description in this order: a paragraph starting "Before:" on what a reader saw before the change, one starting "After:" on what they see now, the work item's title and each acceptance criterion with how the PR meets it, each choice made with the alternative it was chosen over and where it's recorded, and the tests added with the build's test count.
 - Set auto-complete with squash merge and the merge commit message `Merged PR <N>: ` followed by the PR's title, with N the PR's number. Delete the branch after merging, and don't complete the work item.
 
-Show the developer the PR's link, and say that it completes once someone other than its author approves it and its PR build passes. Wait.
+Show the developer the PR's number, and say that it completes once someone other than its author approves it and its PR build passes. Wait.
 
 If the developer asks you to answer the PR's comments, read its threads, make the changes they ask for as a round of step 4, commit and push, and reply on each thread with what changed. Leave resolving the threads to the reviewer.
 
@@ -68,4 +71,4 @@ If the developer asks you to answer the PR's comments, read its threads, make th
 When the developer says the PR completed, check that it did. Then:
 
 - Switch to main, pull, and run `git fetch --prune`. For each local branch other than main, find its PR. If that PR is completed and its last source commit is the branch's tip, delete the branch with `git branch -D`. Tell the developer which branches you deleted, and which you left and why. Never delete a remote branch.
-- Ask whether the change is live and checked, which is what Closed means in AGENTS.md's Board states. If the developer says it is, set the work item's State to Closed. Then close its Feature if all the Feature's children are Closed, and the Feature's Epic the same way. Otherwise leave them as they are.
+- Ask whether the change is live and checked, which is what Closed means in AGENTS.md's Board states. If the developer says it is, set the work item's State to Closed. Then, if all its Feature's children are Closed, ask whether to close the Feature, since a Feature closes when its description is met and its later stories may not be written yet. Wait, and close it only if the developer says to. Do the same for the Feature's Epic. Otherwise leave them as they are.

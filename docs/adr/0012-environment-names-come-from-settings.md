@@ -14,6 +14,7 @@ The repos go public through a mirror (GATE-12), so they shouldn't name this envi
 - Contributors can read Settings but can't push to it, so its names change only through Terraform, whose next apply puts back any other change.
 - Settings' main has the other repos' one-reviewer policy, since an Only main check verifies that every repo a run reads has a branch policy. The group Settings Writers, whose one member is Terraform's identity, may push past it to write variables.yml.
 - Pipeline publish-build-image pushes with Docker@2, whose registry-push connection knows the registry, so its YAML names none.
+- The SonarQube Cloud project key in Settings is build-groundwerk's. The Azure DevOps organization's name stays in the files, with the names built from it, such as GroundWerk.InnerSource's SonarQube Cloud key and its feed's address, which a copy in another organization changes.
 
 ## Alternatives considered
 
@@ -21,6 +22,7 @@ The repos go public through a mirror (GATE-12), so they shouldn't name this envi
 - New Azure resources under the kit's names, which would still put an environment's names in public files, and would mean making the registry, the pool, the identities and their connections again.
 - The names in the public files, which every clone would have to edit, and which tell anyone which registry and project to look for.
 - Runtime parameters, whose defaults would sit in the public YAML.
+- The organization's name in Settings too, which Settings can't reach in Terraform's files, Renovate's config or the coding agent's MCP config, since they're read outside a pipeline and only a pipeline's YAML reads Settings, through a template expression.
 
 ## Consequences
 
