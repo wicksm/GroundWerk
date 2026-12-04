@@ -15,7 +15,7 @@ How to work in GroundWerk, for people and coding agents. A PR that changes a con
 - `src/GroundWerk.Contracts`: the published event types and the AsyncAPI source. Other teams code against them, so they stay plain types.
 - `src/GroundWerk.Database`: the SQL project, one file per object, built into a dacpac. It owns the schema: EF Core maps to it and never creates or changes it, so there are no migrations and no EnsureCreated.
 - `src/GroundWerk.Host`: the one ASP.NET Core host, built into one image from one Dockerfile. Its Role setting, api or jobs, picks what a process runs (docs/adr/0002).
-- `src/GroundWerk.AppHost`: the Aspire AppHost, which is how to run the solution locally. It starts the Host as api and as jobs, and phase 2 adds SQL Server, Redis, the Event Hubs emulator and Azurite to it. It's for local runs and tests only, since deploys are Helm and Terraform (docs/adr/0003).
+- `src/GroundWerk.AppHost`: the Aspire AppHost, which is how to run the solution locally. It starts SQL Server 2025, deploys the dacpac to its database, then starts the Host as api and as jobs. Phase 2 adds the Event Hubs emulator and Azurite to it. It's for local runs and tests only, since deploys are Helm and Terraform (docs/adr/0003).
 - `src/GroundWerk.Workers.<Name>`: one project per worker. The kit's own worker, OutboxRelay, arrives with the outbox. Workers use Microsoft.Data.SqlClient and never reference Infrastructure or its DbContext.
 - `tests/GroundWerk.UnitTests`, with `tests/GroundWerk.IntegrationTests` and `tests/GroundWerk.ContractTests` when they arrive, and k6 scripts in `perf/`.
 - `infra/azdo`: the Terraform that configures Azure DevOps, planned and applied by pipeline apply-azdo-terraform. The service's own Terraform and its Helm charts get folders of their own under `infra/`.
@@ -37,10 +37,12 @@ Project references point inward: Host references Infrastructure, Infrastructure 
 - End every file you write with a newline, as .editorconfig asks. `dotnet run build.cs` checks every tracked text file for one first, and names any file without it.
 - build.cs runs the tests with code coverage, which writes a Cobertura file to artifacts/test-results for SonarQube Cloud. Every test project references Microsoft.Testing.Extensions.CodeCoverage, since one without it fails on `--coverage`. Coverage counts only the assemblies a test loads, so give each project with code a test that uses it.
 - Versions come from git tags through MinVer. A tag such as v1.2.0 makes its commit 1.2.0, and each later commit a pre-release of the next patch, such as 1.2.1-alpha.0.3 three commits on. MinVer needs the whole history and the tags, so build.cs stops in a shallow clone, and every pipeline checks out with `fetchDepth: 0` and `fetchTags: true` (docs/adr/0005).
-- Run the solution locally with `dotnet run --project src/GroundWerk.AppHost`. It starts the Host as api and as jobs and prints a link to the Aspire dashboard, which shows each one's state, health and logs. Ctrl+C stops everything. To run one role on its own, use `dotnet run --project src/GroundWerk.Host`, adding `-- --Role=jobs` for the jobs.
+- Run the solution locally with `dotnet run --project src/GroundWerk.AppHost`. It starts SQL Server and deploys the dacpac to its database before it starts the Host as api and as jobs, and prints a link to the Aspire dashboard, which shows each one's state, health and logs. Ctrl+C stops everything. To run one role on its own, use `dotnet run --project src/GroundWerk.Host`, adding `-- --Role=jobs` for the jobs.
 - Coding agents and scripts use the Aspire CLI instead, since that command runs until Ctrl+C. The dev container has it at the version of Aspire.AppHost.Sdk in global.json, so run it as `aspire <command> --apphost src/GroundWerk.AppHost --non-interactive --nologo`, with the commands `start`, `wait <resource>`, `describe --format Json`, `logs <resource> --format Json`, `otel traces <resource> --format Json`, `otel logs <resource> --format Json` and `stop`. Outside the dev container, use `dotnet dnx --yes aspire.cli@<version> --` in place of `aspire`, with that version. Without `--format Json`, describe and logs print nothing when their output isn't a terminal. Never show the dashboard's login link or a resource's environment, since they hold the dashboard's token and keys.
 - Never run `aspire publish` or `aspire deploy` (docs/adr/0003).
-- Give every endpoint the AppHost makes a fixed port, as api has 5291 and jobs 5292, so each run uses the same ports and the dev container's Ports tab lists only those.
+- Give every endpoint the AppHost makes a fixed port, as api has 5291 and jobs 5292, so each run uses the same ports and the dev container's Ports tab lists only those. SQL Server's is 14330, not 1433, so it can't clash with a SQL Server already installed.
+- Pin every container image the AppHost runs to a specific tag, such as SQL Server's 2025-CU11-ubuntu-24.04, never a moving one such as 2025-latest, since container tests run the AppHost's image and tag.
+- Anything that listens in the dev container binds to localhost, since the dev container shares the dev VM's network (docs/adr/0007).
 
 ## Code
 
@@ -50,12 +52,24 @@ Project references point inward: Host references Infrastructure, Infrastructure 
 - build.cs packs only the projects in its packageProjects list, which stays empty until a project ships as a package.
 - File-scoped namespaces that match the folder.
 - Log through `[LoggerMessage]` source-generated methods, since the analyzers fail the build on calls such as `LogInformation`.
+- Logs carry IDs, never names or other free text.
 - Remove unused using directives from the files you change, since the build doesn't flag them.
 - The Host sets up OpenTelemetry with `builder.AddTelemetry()` from the GroundWerk.Telemetry package, so a `[LoggerMessage]` method's values become fields of its log record, and each role's traces, metrics and logs show on the AppHost's dashboard.
 - Generic names only: no company, product or customer names in code, configuration or docs, since main is mirrored to a public repo.
 - No secrets in the repo: no tokens, keys, passwords or connection strings that hold them. Configuration reads them from the environment or Key Vault. The dev container's pre-commit hook refuses a commit that holds one, so take the secret out rather than skip the hook with `--no-verify`.
 - docs/credentials.md lists each stored credential and when it expires, and holds no secret value. Update a credential's row in the change that adds or renews it.
-- EF Core's mapping rules go in this file before the first entity.
+- EF Core maps the dacpac's schema and never creates or changes it: no migrations, no EnsureCreated (docs/adr/0017). Its mapping rules:
+  - One IEntityTypeConfiguration per entity, in Infrastructure's Configurations folder. No EF Core attributes in the domain.
+  - Explicit table, schema, column types and lengths, matching the dacpac.
+  - PascalCase names, such as dbo.Organizations and dbo.OrganizationIds, and named constraints, such as PK_Organizations.
+  - Enums stored as strings, with a check constraint in the table and a test that the enum's names match the constraint's list.
+  - IDs from a sequence in the dacpac through HiLo. GroundWerkDbContext declares the sequence in OnModelCreating with the dacpac's START WITH and INCREMENT BY, so HiLo's block size is the increment.
+  - A rowversion column, mapped with IsRowVersion, as the concurrency token.
+  - Times in datetime2, set in UTC from TimeProvider. GroundWerkDbContext's ConfigureConventions reads every time back as UTC, and a test checks every time in the model.
+  - A handler takes one repository per aggregate, its interface in Application and its class in Infrastructure, and saves through IUnitOfWork, which only saves (docs/adr/0018).
+- A handler checks a request's fields in Application, keyed by the JSON field's name, and the entity keeps its own invariants, each with a test at its boundary (docs/adr/0018).
+- Endpoints return TypedResults with Results<...> types, take and return records kept in the Host, never an entity, and answer every error with problem details.
+- Query values go in as SQL parameters, never into SQL text, since SQL spans carry a command's text.
 
 ## Tests
 
