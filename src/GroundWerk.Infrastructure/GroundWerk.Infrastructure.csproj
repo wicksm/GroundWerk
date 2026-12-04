@@ -2,4 +2,7 @@
   <ItemGroup>
     <ProjectReference Include="..\GroundWerk.Application\GroundWerk.Application.csproj" />
   </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" />
+  </ItemGroup>
 </Project>

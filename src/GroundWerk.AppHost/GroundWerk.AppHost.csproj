@@ -2,8 +2,20 @@
   <PropertyGroup>
     <OutputType>Exe</OutputType>
     <AspireUseCliBundle>true</AspireUseCliBundle>
+    <!-- The SQL project, which DatabaseProject reads from the assembly's metadata. -->
+    <DatabaseProjectPath>$([System.IO.Path]::GetFullPath('$(MSBuildProjectDirectory)/../GroundWerk.Database/GroundWerk.Database.sqlproj'))</DatabaseProjectPath>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\GroundWerk.Host\GroundWerk.Host.csproj" />
+    <!-- Built before the AppHost so its dacpac is ready, but not an Aspire project resource, since it
+         isn't executable (DatabaseProject.cs). -->
+    <ProjectReference Include="$(DatabaseProjectPath)" IsAspireProjectResource="false" ReferenceOutputAssembly="false" />
+  </ItemGroup>
+  <ItemGroup>
+    <AssemblyMetadata Include="DatabaseProjectPath" Value="$(DatabaseProjectPath)" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Aspire.Hosting.SqlServer" />
+    <PackageReference Include="CommunityToolkit.Aspire.Hosting.SqlDatabaseProjects" />
   </ItemGroup>
 </Project>

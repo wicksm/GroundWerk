@@ -4,11 +4,11 @@ Status: Accepted
 
 ## Context
 
-The Host runs as two processes, the API and the jobs (docs/adr/0002). Phase 2 adds SQL Server 2025, Redis, the Event Hubs emulator and Azurite, which local runs and integration tests need too. Starting each one by hand, with its own port, Role and settings, is slow and differs from one machine to the next.
+The Host runs as two processes, the API and the jobs (docs/adr/0002). The Host needs SQL Server 2025, with the dacpac deployed to its database, and phase 2 adds the Event Hubs emulator and Azurite, which local runs and integration tests need too. Starting each one by hand, with its own port, Role and settings, is slow and differs from one machine to the next.
 
 ## Decision
 
-src/GroundWerk.AppHost is an Aspire AppHost, and `dotnet run --project src/GroundWerk.AppHost` is how to run the solution locally. It starts the Host twice, as api and as jobs, each with a health check on /health, and the Aspire dashboard shows their state, health and logs. Phase 2 adds its dependencies to the same AppHost. The AppHost is for local runs and tests only: deploys stay Helm and Terraform, so the repo never uses `aspire publish` or `aspire deploy`. global.json pins the Aspire SDK's version.
+src/GroundWerk.AppHost is an Aspire AppHost, and `dotnet run --project src/GroundWerk.AppHost` is how to run the solution locally. It starts SQL Server 2025 in a container and deploys the dacpac to its database (docs/adr/0017), then starts the Host twice, as api and as jobs, each with a health check on /health and the database's connection string, and the Aspire dashboard shows their state, health and logs. Phase 2 adds its other dependencies to the same AppHost. The AppHost is for local runs and tests only: deploys stay Helm and Terraform, so the repo never uses `aspire publish` or `aspire deploy`. global.json pins the Aspire SDK's version.
 
 ## Alternatives considered
 

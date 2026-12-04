@@ -7,6 +7,10 @@
   },
   // The image stays root for container jobs, so VS Code signs in as ubuntu instead.
   "remoteUser": "ubuntu",
+  // Docker runs outside this container, so the ports that the AppHost's containers, such as SQL
+  // Server, publish are on the dev VM's loopback. Aspire's proxy in here dials 127.0.0.1, which
+  // reaches them only when this container shares the VM's network (docs/adr/0007).
+  "runArgs": ["--network=host"],
   "features": {
     // Docker commands and Testcontainers reach the dev VM's Docker through its socket. The image
     // has its own pinned Docker CLI, so the feature only connects it, and adds no Compose.
