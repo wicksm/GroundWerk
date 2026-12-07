@@ -2,6 +2,8 @@
 
 Status: Accepted
 
+Not built yet: Hangfire, the Host's Dockerfile and its two deployments. Today the AppHost starts the Host as api and as jobs ([ADR 0003](0003-run-locally-with-the-apphost.md)).
+
 ## Context
 
 The Hangfire jobs call the same handlers as the API's endpoints, in process, so a write gets the same validation and rules whichever way it comes in. If every API process also ran the jobs, each scale-out would add job workers, the processing rate would change with traffic, and jobs would compete with requests for CPU, threads and SQL connections.

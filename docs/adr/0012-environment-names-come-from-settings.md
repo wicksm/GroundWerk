@@ -8,7 +8,7 @@ The repos go public through a mirror (GATE-12), so they shouldn't name this envi
 
 ## Decision
 
-- Settings, a private repo in the project, holds one file, variables.yml, a variables template with the registry's login server, the pool's name, SonarQube Cloud's project key and Renovate's repo list. infra/azdo/settings.tf makes the repo and writes the file, with the registry and the pool from the resources Terraform made, the repo list from the repos it manages, and the key from an input.
+- Settings, a private repo in the project, holds variables.yml, a variables template with the registry's login server, the pool's name, SonarQube Cloud's project key, Renovate's repo list, the Senior Reviewers group's ID, the AI developer's areas and feed-publisher's list of ci template tags, and the README.md its first commit added. infra/azdo/settings.tf makes the repo and writes the file, with the registry and the pool from the resources Terraform made, the repo list from the repos it manages, the key from an input, and the rest from what infra/azdo sets.
 - A pipeline that needs a name lists Settings as a repository resource, adds its template to its variables, and reads the name with a template expression, such as `${{ variables.registry }}`. Each such pipeline has an authorization for Settings in settings.tf, since the project protects access to repos from YAML pipelines.
 - Terraform builds the Azure resources' names from its workload input, as in rg-<workload>-registry. Pipeline apply-azdo-terraform passes it and the SonarQube key from variable group azdo, which only that pipeline may use, and only from main.
 - Contributors can read Settings but can't push to it, so its names change only through Terraform, whose next apply puts back any other change.

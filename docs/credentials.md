@@ -17,6 +17,6 @@ Pipeline check-credential-expiry reads the table below every Monday at 12:00 UTC
 These sign in without a stored credential:
 
 - The service connections that sign in with workload identity federation: azdo-service-connection, registry-pull, registry-push, ai-developer, renovate and feed-publisher.
-- The AI developer's Claude API access, which Anthropic grants in exchange for an Entra token (docs/adr/0006).
-- nuget.org, through Trusted Publishing from the GitHub copy of GroundWerk.InnerSource, whose environment keeps only the nuget.org account's name, as a secret (docs/adr/0014).
+- The AI developer's Claude API access, which Anthropic grants in exchange for an Entra token ([ADR 0006](adr/0006-ai-developer-signs-in-with-workload-identities.md)).
+- nuget.org, through Trusted Publishing from the GitHub copy of GroundWerk.InnerSource, whose environment keeps only the nuget.org account's name, as a secret ([ADR 0014](adr/0014-releases-go-to-nuget-org-from-github.md)).
 - The container registry's two managed identities.

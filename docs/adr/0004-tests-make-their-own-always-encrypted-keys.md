@@ -2,6 +2,8 @@
 
 Status: Accepted
 
+Not built yet: it comes with the tax ID, the first encrypted column, in Feature 39 ([ADR 0017](0017-the-dacpac-owns-the-schema.md)).
+
 ## Context
 
 Tax IDs are Always Encrypted columns. Each environment's column master key is a key in its own Key Vault, which only the workloads that read or write tax IDs can use, and the vaults become private in phase 3. PR builds run on Microsoft-hosted agents, which can't reach a private vault, yet PR tests have to read and write encrypted columns through the same SqlClient code the app uses.

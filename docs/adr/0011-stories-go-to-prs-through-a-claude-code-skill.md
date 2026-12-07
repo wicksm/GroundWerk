@@ -24,5 +24,5 @@ People work on user stories and bugs every day in Claude Code with the Azure Dev
 
 - The skill's later replies, such as taking the developer's changes to the plan, showing story-coder's report or opening the PR, run on the session's model.
 - story-coder starts without the conversation, so the skill hands it the item and the agreed plan, and resumes it with each round of changes.
-- The AI developer doesn't use either file, since its program loads no project settings, skills or subagents and runs with no one to plan with (docs/adr/0006).
+- The AI developer doesn't use either file, since its program loads no project settings, skills or subagents and runs with no one to plan with ([ADR 0006](0006-ai-developer-signs-in-with-workload-identities.md)).
 - Changing the model or effort means changing both files' frontmatter in one PR.

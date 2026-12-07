@@ -4,7 +4,7 @@ Status: Accepted
 
 ## Context
 
-The organizations table is the first the app saves to, so the schema needs one owner, and conventions, before it grows. GroundWerk.Database is an SQL project that builds a dacpac, and the app reads and writes through EF Core, which can also own a schema through its migrations. If both changed the schema, the two would drift apart, and no one place would say what the database holds. ADR 0004 has the dacpac's pre-deployment script create each environment's Always Encrypted keys before any column uses them.
+The organizations table is the first the app saves to, so the schema needs one owner, and conventions, before it grows. GroundWerk.Database is an SQL project that builds a dacpac, and the app reads and writes through EF Core, which can also own a schema through its migrations. If both changed the schema, the two would drift apart, and no one place would say what the database holds. [ADR 0004](0004-tests-make-their-own-always-encrypted-keys.md) has the dacpac's pre-deployment script create each environment's Always Encrypted keys before any column uses them.
 
 ## Decision
 
@@ -19,7 +19,7 @@ The organizations table is the first the app saves to, so the schema needs one o
 
 ## Alternatives considered
 
-- EF Core migrations, which generate C# from the model and keep a history of steps. A schema change is then a generated diff rather than the object itself, the tables, keys and constraints only show in full in a model snapshot, and nothing creates ADR 0004's keys before the first encrypted column.
+- EF Core migrations, which generate C# from the model and keep a history of steps. A schema change is then a generated diff rather than the object itself, the tables, keys and constraints only show in full in a model snapshot, and nothing creates [ADR 0004](0004-tests-make-their-own-always-encrypted-keys.md)'s keys before the first encrypted column.
 - Ordered change scripts, such as DbUp, which run each new script once. Every script stays forever, so seeing what a table holds means reading them all in order, and each change is written by hand rather than worked out from the object.
 - A status stored as an int, which is smaller, but whose meaning lives only in the code, so a query or report has to know the enum, and reordering the enum's members silently changes what stored rows mean.
 - snake_case names, which suit PostgreSQL rather than SQL Server, and which need a naming convention in EF Core to translate every name, so a name in the code and in SQL would differ.
@@ -29,7 +29,7 @@ The organizations table is the first the app saves to, so the schema needs one o
 ## Consequences
 
 - Each table, sequence and constraint is one file, reviewed in a PR like code, and the build fails on an object that doesn't resolve.
-- The same dacpac deploys to the AppHost's SQL Server now, to container tests from a later story, and to each environment from phase 3. Its pre-deployment script arrives with the tax ID's Always Encrypted keys (ADR 0004, Feature 39), and then runs on each of those deploys.
+- The same dacpac deploys to the AppHost's SQL Server now, to container tests from a later story, and to each environment from phase 3. Its pre-deployment script arrives with the tax ID's Always Encrypted keys ([ADR 0004](0004-tests-make-their-own-always-encrypted-keys.md), Feature 39), and then runs on each of those deploys.
 - A deploy can't tell a rename from a drop and an add, so a rename goes through the SQL project's refactor log, or it loses the column's data.
 - A change to the data, such as filling a new column that can't be null, goes in a pre- or post-deployment script, which has to be safe to run on every deploy.
 - EF Core's mapping and the dacpac can drift apart, since nothing yet checks one against the other beyond unit tests such as the sequence's and the status check's. Story 30 adds a check that compares them.

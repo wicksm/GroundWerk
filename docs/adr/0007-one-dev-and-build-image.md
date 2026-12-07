@@ -2,13 +2,15 @@
 
 Status: Accepted
 
+Not built yet: Testcontainers, which a later story's container tests bring.
+
 ## Context
 
 A build on a dev machine should use the same tools, at the same versions, as the pipeline's, so a failure in one can be reproduced in the other. Those tools are the .NET 10 SDK, the Azure CLI, kubectl, Helm, Terraform, SqlPackage, k6, Trivy, gitleaks, Node.js and the Aspire CLI. Integration tests start containers with Testcontainers, so wherever they run needs a Docker daemon. And main is mirrored to a public repo, so a secret has to be stopped before it's committed.
 
 ## Decision
 
-- .devcontainer/Dockerfile builds one x64 image on Microsoft's .NET 10 SDK image for Ubuntu 24.04, pinned by digest. VS Code opens the repo in it as a dev container, and the pipelines run their jobs in it as container jobs.
+- .devcontainer/Dockerfile builds one x64 image on Microsoft's .NET 10 SDK image for Ubuntu 24.04, pinned by digest. VS Code opens the repo in it as a dev container, and the build pipelines, build-groundwerk and build-innersource, run their jobs in it as container jobs, through the ci template. The other pipelines run on the pool or a Microsoft-hosted agent and install what they need that the agent lacks, such as Terraform in apply-azdo-terraform and gitleaks in mirror-to-github.
 - Every tool is pinned to a version, and each one the Dockerfile downloads is checked against the SHA-256 its publisher lists, so the image changes only through a PR.
 - The image stays root with no ENTRYPOINT, since a container job's agent adds its own user with groupadd and useradd before it runs a step. VS Code signs in to the dev container as ubuntu, the base image's user, through remoteUser in devcontainer.json.
 - Containers that tests start run beside the image's container, not inside it. The dev container uses the dev VM's Docker through its socket, with the docker-outside-of-docker feature, and a container job maps the agent's socket with mapDockerSocket. Tests reach those containers at Testcontainers' Hostname and mapped port, the Docker host's address, never at localhost.
@@ -27,7 +29,7 @@ A build on a dev machine should use the same tools, at the same versions, as the
 - Tools installed on each dev machine, which no pipeline shares and which drift apart.
 - One copy of the Aspire CLI for every user, which hung for every user but its owner, since the CLI unpacks its dashboard and orchestrator beside itself and takes a lock there.
 - A script that each clone runs to install the hook, which a clone can skip, or the pre-commit framework, which needs Python and a config file in each repo.
-- A dev container of their own for GroundWerk.InnerSource and GroundWerk.PipelineTemplates, which would pull this image from a registry whose name stays out of the repos (docs/adr/0012), or build it from a copy of the Dockerfile in each repo, which would drift.
+- A dev container of their own for GroundWerk.InnerSource and GroundWerk.PipelineTemplates, which would pull this image from a registry whose name stays out of the repos ([ADR 0012](0012-environment-names-come-from-settings.md)), or build it from a copy of the Dockerfile in each repo, which would drift.
 - Their clones in a Docker volume at ~/repos, which a rebuild also keeps, but which puts them apart from GroundWerk and out of sight on the dev VM.
 
 ## Consequences

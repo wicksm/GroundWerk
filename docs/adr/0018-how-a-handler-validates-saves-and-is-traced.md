@@ -4,7 +4,7 @@ Status: Accepted
 
 ## Context
 
-Saving an organization is the first write path, from an endpoint through a handler in Application to SQL, and the paths after it will copy it. The api and jobs roles call the same handlers (docs/adr/0002), so a handler can't rely on anything an endpoint does for it. Each path needs to check its input, save its changes together, and show in a trace from the request to its SQL commands.
+Saving an organization is the first write path, from an endpoint through a handler in Application to SQL, and the paths after it will copy it. The api and jobs roles call the same handlers ([ADR 0002](0002-one-host-two-roles.md)), so a handler can't rely on anything an endpoint does for it. Each path needs to check its input, save its changes together, and show in a trace from the request to its SQL commands.
 
 ## Decision
 

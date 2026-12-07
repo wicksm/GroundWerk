@@ -4,7 +4,7 @@ Status: Accepted
 
 ## Context
 
-A new version of a shared package or template should reach every repo that uses it without anyone filing the work, and after an announced deadline no build should stay below a version its owners require (CICD-17). The project's repos pin GroundWerk.InnerSource's packages by version in Directory.Packages.props, the ci template by release tag in each pipeline's repository resource (CICD-1), and each task by its major version. Renovate finds new versions and opens PRs, and on Azure DevOps it runs in a pipeline. Its docs run it as the pipeline's build service, but every pipeline in the project runs as that service, and from the ci template's NuGetAuthenticate step on, a PR build's own code can read its token (docs/adr/0009).
+A new version of a shared package or template should reach every repo that uses it without anyone filing the work, and after an announced deadline no build should stay below a version its owners require (CICD-17). The project's repos pin GroundWerk.InnerSource's packages by version in Directory.Packages.props, the ci template by release tag in each pipeline's repository resource (CICD-1), and each task by its major version. Renovate finds new versions and opens PRs, and on Azure DevOps it runs in a pipeline. Its docs run it as the pipeline's build service, but every pipeline in the project runs as that service, and from the ci template's NuGetAuthenticate step on, a PR build's own code can read its token ([ADR 0009](0009-innersource-packages-and-releases.md)).
 
 ## Decision
 
@@ -19,10 +19,11 @@ A new version of a shared package or template should reach every repo that uses 
 - The project's build service, which needs no seat. Every pipeline's token could then open and approve PRs, PR builds running a PR's own code included.
 - A personal access token, which someone renews by hand and which acts as whoever made it.
 - Minimums in the template, which reach only the pipelines that move to its new tag, so a repo that left the upgrade PRs open would never be held to them.
+- Dependabot, which runs on GitHub, where these repos are read-only mirrors ([ADR 0013](0013-main-and-tags-are-mirrored-to-github.md)), so merging one of its PRs there would stop the mirror, and which has no ecosystem for Azure Pipelines' template tags and tasks.
 
 ## Consequences
 
-- groundwerk-renovate takes a Basic seat, the fifth by the guides' count, so the next identity that needs Repos costs a paid seat.
+- groundwerk-renovate takes a Basic seat, the last of the five that Azure DevOps includes free, so the next identity that needs Repos costs a paid seat.
 - No package's install script runs, so RE2, the regex engine Renovate would rather use, isn't built, and Renovate uses JavaScript's own, as the pipeline tells it to. Only config.js gives it patterns, so RE2's guard against harmful patterns isn't needed.
 - npm reports advisories in packages that Renovate brings, which its later versions fix. Renovate doesn't move itself to a new version, so a person does that in tools/renovate through a PR.
 - Renovate finds tasks' new major versions in its own public lists of Azure Pipelines' built-in and Marketplace tasks, not in the organization's installed extensions.

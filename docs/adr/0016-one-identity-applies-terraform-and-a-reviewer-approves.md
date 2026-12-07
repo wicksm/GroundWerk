@@ -44,9 +44,9 @@ flowchart LR
 
 - Each apply needs Azure Reviewer, the Reviewers group's one member. If Azure Reviewer's own action starts a run, it can't approve that run, so the developer runs apply-azdo-terraform again from main, and Azure Reviewer approves that run.
 - Two accounts of one person stand in for two people, so in this lab the rule shows the control more than it enforces it.
-- Through Project Collection Administrators, groundwerk-azdo is also an owner of every feed, so apply-azdo-terraform could push to feed innersource (docs/adr/0015). It can also change any check, this approval and feed-publisher's included, but only through a change to infra/azdo that a Reviewer approves twice: in its PR and at its apply.
+- Through Project Collection Administrators, groundwerk-azdo is also an owner of every feed, so apply-azdo-terraform could push to feed innersource ([ADR 0015](0015-only-version-tags-push-to-the-feed.md)). It can also change any check, this approval and feed-publisher's included, but only through a change to infra/azdo that a Reviewer approves twice: in its PR and at its apply.
 - Terraform run by hand signs in as the developer's own account (infra/azdo/versions.tf) and needs neither approval.
-- The one stored secret on this path is HCP Terraform's token, in variable group azdo, which only apply-azdo-terraform may use, and only from main (docs/adr/0006).
+- The one stored secret on this path is HCP Terraform's token, in variable group azdo, which only apply-azdo-terraform may use, and only from main ([ADR 0006](0006-ai-developer-signs-in-with-workload-identities.md)).
 
 ## What a team would change
 
