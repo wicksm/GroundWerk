@@ -8,8 +8,9 @@ public static class OrganizationEndpoints
     /// <summary>Maps POST /organizations and GET /organizations/{id}, which only the api role serves.</summary>
     public static IEndpointRouteBuilder MapOrganizationEndpoints(this IEndpointRouteBuilder endpoints)
     {
-        endpoints.MapPost("/organizations", CreateAsync);
-        endpoints.MapGet("/organizations/{id:long}", GetAsync);
+        var group = endpoints.MapGroup("/organizations");
+        group.MapPost("", CreateAsync);
+        group.MapGet("/{id:long}", GetAsync);
         return endpoints;
     }
 

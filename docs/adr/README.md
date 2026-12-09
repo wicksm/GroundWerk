@@ -34,3 +34,4 @@ Some ADRs cite IDs such as AI-5, CICD-1, GATE-6, CODE-3, OBS-1 and DR-10. They n
 | [ADR 0016](0016-one-identity-applies-terraform-and-a-reviewer-approves.md) | One identity applies Terraform everywhere, and a Reviewer approves each apply | Accepted | Yes |
 | [ADR 0017](0017-the-dacpac-owns-the-schema.md) | The dacpac owns the schema, and EF Core maps it without migrations | Accepted | Yes |
 | [ADR 0018](0018-how-a-handler-validates-saves-and-is-traced.md) | How a handler validates, saves and is traced | Accepted | Yes |
+| [ADR 0019](0019-endpoints-are-minimal-apis.md) | Endpoints are minimal APIs, one class per resource | Accepted | Yes |

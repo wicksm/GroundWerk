@@ -68,6 +68,7 @@ Project references point inward: Host references Infrastructure, Infrastructure 
   - Times in datetime2, set in UTC from TimeProvider. GroundWerkDbContext's ConfigureConventions reads every time back as UTC, and a test checks every time in the model.
   - A handler takes one repository per aggregate, its interface in Application and its class in Infrastructure, and saves through IUnitOfWork, which only saves ([ADR 0018](docs/adr/0018-how-a-handler-validates-saves-and-is-traced.md)).
 - A handler checks a request's fields in Application, keyed by the JSON field's name, and the entity keeps its own invariants, each with a test at its boundary ([ADR 0018](docs/adr/0018-how-a-handler-validates-saves-and-is-traced.md)).
+- Endpoints are minimal APIs: one static class per resource, in its folder in the Host, such as Organizations/OrganizationEndpoints.cs, whose Map method puts all of the resource's routes on one MapGroup and is called from Program.cs for the api role. Each route maps to a named method in that class ([ADR 0019](docs/adr/0019-endpoints-are-minimal-apis.md)).
 - Endpoints return TypedResults with Results<...> types, take and return records kept in the Host, never an entity, and answer every error with problem details.
 - Query values go in as SQL parameters, never into SQL text, since SQL spans carry a command's text.
 
