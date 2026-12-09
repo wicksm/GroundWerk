@@ -57,6 +57,12 @@ module.exports = {
       matchDatasources: ['azure-pipelines-tasks'],
       extractVersion: '^(?<version>\\d+)',
     },
+    // SonarQube Cloud's tasks work as a pair, so their new versions come in one PR
+    {
+      matchDatasources: ['azure-pipelines-tasks'],
+      matchPackageNames: ['SonarCloud*'],
+      groupName: 'SonarQube Cloud tasks',
+    },
   ],
 
   // The innersource feed, which takes the token as a password, as it does from NuGet
