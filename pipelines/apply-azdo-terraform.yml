@@ -56,6 +56,8 @@ stages:
               # from the saved plan.
               TF_VAR_workload: $(workload)
               TF_VAR_sonar_project_key: $(sonarProjectKey)
+              TF_VAR_sonar_organization: $(sonarOrganization)
+              TF_VAR_innersource_sonar_project_key: $(innerSourceSonarProjectKey)
 
           - publish: $(System.DefaultWorkingDirectory)/infra/azdo/tfplan
             artifact: tfplan

@@ -11,6 +11,14 @@ resource "azuredevops_git_repository" "settings" {
   }
 }
 
+data "azuredevops_client_config" "current" {}
+
+# The organization's address as the provider has it, from AZDO_ORG_SERVICE_URL, without a trailing
+# slash
+locals {
+  organization_url = trimsuffix(data.azuredevops_client_config.current.organization_url, "/")
+}
+
 # The repos Renovate updates, as project/repo
 locals {
   renovate_repositories = [
@@ -51,6 +59,15 @@ resource "azuredevops_git_repository_file" "settings" {
       # infra/azdo/feed-publisher.tf, for build-innersource to check its pin against
       - name: feedPublisherTemplateRefs
         value: '${join(" ", [for tag in local.feed_publisher_template_tags : "refs/tags/${tag}"])}'
+      # The key of the SonarQube Cloud organization that build-groundwerk and build-innersource analyze in
+      - name: sonarOrganization
+        value: ${var.sonar_organization}
+      # The key of the SonarQube Cloud project that pipeline build-innersource analyzes
+      - name: innerSourceSonarProjectKey
+        value: ${var.innersource_sonar_project_key}
+      # The NuGet address of feed innersource, from infra/azdo/innersource.tf, which build-innersource's version tags push to
+      - name: innerSourceFeed
+        value: ${replace(local.organization_url, "https://dev.azure.com/", "https://pkgs.dev.azure.com/")}/${data.azuredevops_project.groundwerk.name}/_packaging/${azuredevops_feed.innersource.name}/nuget/v3/index.json
   EOT
 
   # After main's policy and the permission to push past it, so that every apply can write the file
