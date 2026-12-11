@@ -17,5 +17,9 @@
   <ItemGroup>
     <PackageReference Include="Aspire.Hosting.SqlServer" />
     <PackageReference Include="CommunityToolkit.Aspire.Hosting.SqlDatabaseProjects" />
+    <!-- Aspire.Hosting.SqlServer 13.6.5 asks for Microsoft.Bcl.Cryptography 10.0.14, which advisory
+         GHSA-jhxf-6qff-p2jg covers, so this lifts it to 10.0.16, the fixed version. Drop it once the
+         AppHost's packages ask for 10.0.16 or later. -->
+    <PackageReference Include="Microsoft.Bcl.Cryptography" />
   </ItemGroup>
 </Project>
