@@ -1,6 +1,6 @@
 # 6. The AI developer signs in with workload identities and pushes only its own branches
 
-Status: Accepted
+Status: Accepted, amended by [ADR 0020](0020-terraform-state-in-azure-storage-and-a-pinned-apply.md), under which variable group azdo holds no secret
 
 ## Context
 
@@ -26,7 +26,7 @@ flowchart LR
 - Only pipeline run-ai-developer may use the connection, and only from main. The pipeline has no CI trigger, so a person runs it by hand, and it takes only an item a person has tagged ai-developer.
 - Each run gives the agent a fixed list of tools and a hook that lets it push only its item's branch and open only that item's PR. These steer the agent, and the Azure DevOps permissions above are the boundary.
 - What the agent writes is untrusted in the run's log too, since Azure Pipelines runs a ##vso logging command found anywhere in a line of a step's output. So the program prints the agent's text with each ##vso turned into **vso, as Azure Pipelines does to a commit message it puts in a variable, and the step that runs the program allows only restricted commands and sets no variables. The step after it uploads the run's summary, which a restricted step can't.
-- A push to any branch can start a pipeline with that branch's copy of its YAML, and that copy can add its own triggers. So a pipeline that can reach a secret or a service connection keeps it behind an Only main check. apply-azdo-terraform's service connection already had one, and its HCP token moves from a pipeline variable into the azdo variable group, which gets one too.
+- A push to any branch can start a pipeline with that branch's copy of its YAML, and that copy can add its own triggers. So a pipeline that can reach a secret or a service connection keeps it behind an Only main check. apply-azdo-terraform's service connection already had one, and its HCP token moves from a pipeline variable into the azdo variable group, which gets one too. *Amended by [ADR 0020](0020-terraform-state-in-azure-storage-and-a-pinned-apply.md): the HCP token is gone, since the state moved to Azure Storage, and the group keeps its Only main check.*
 
 ## Alternatives considered
 
@@ -45,4 +45,4 @@ flowchart LR
 - The connection's sign-in can't get new tokens once its 10-minute assertion expires, so the program gets both tokens first. They outlast the step's 45-minute timeout, and a longer run would need the task's keepAzSessionActive option.
 - The pool's agents start empty, so each run downloads Claude Code, about 330 MB.
 - @azure-devops/mcp 2.11.0 brings packages with high-severity advisories in code it doesn't use here, its interactive sign-in and its HTTP server. The pipeline installs with install scripts off.
-- Changing the azdo variable group's variables in Terraform would empty the HCP token, so Terraform ignores them once the group exists.
+- Changing the azdo variable group's variables in Terraform would empty the HCP token, so Terraform ignores them once the group exists. *Amended by [ADR 0020](0020-terraform-state-in-azure-storage-and-a-pinned-apply.md): the group holds no secret now, and Terraform still ignores its variables, since its own inputs are added to the group by hand.*

@@ -1,8 +1,13 @@
-# Installs one pinned Terraform, checked against HashiCorp's published checksums
+# Installs one pinned Terraform, checked against the SHA-256 this file pins
 parameters:
+  # version and sha256 change together, in one PR with .devcontainer/Dockerfile's TERRAFORM_VERSION
+  # and TERRAFORM_SHA256 (docs/adr/0020-terraform-state-in-azure-storage-and-a-pinned-apply.md)
   - name: version
     type: string
-    default: 1.17.1
+    default: 1.17.2
+  - name: sha256
+    type: string
+    default: e6f16b2f0b137ee5729caa8c4e79a3bae4ee261acd198a1fcfa8584a6296605b
 
 steps:
   - bash: |
@@ -10,11 +15,11 @@ steps:
       v="$TERRAFORM_VERSION"
       cd "$(Agent.TempDirectory)"
       curl --proto '=https' -fsSLO "https://releases.hashicorp.com/terraform/${v}/terraform_${v}_linux_amd64.zip"
-      curl --proto '=https' -fsSLO "https://releases.hashicorp.com/terraform/${v}/terraform_${v}_SHA256SUMS"
-      grep " terraform_${v}_linux_amd64.zip\$" "terraform_${v}_SHA256SUMS" | sha256sum -c -
+      echo "${TERRAFORM_SHA256}  terraform_${v}_linux_amd64.zip" | sha256sum -c -
       mkdir -p "$(Agent.ToolsDirectory)/terraform/${v}"
       unzip -o -q "terraform_${v}_linux_amd64.zip" -d "$(Agent.ToolsDirectory)/terraform/${v}"
       echo "##vso[task.prependpath]$(Agent.ToolsDirectory)/terraform/${v}"
     displayName: Install Terraform ${{ parameters.version }}
-    env: # the version reaches the script as data, never as script text
+    env: # the version and hash reach the script as data, never as script text
       TERRAFORM_VERSION: ${{ parameters.version }}
+      TERRAFORM_SHA256: ${{ parameters.sha256 }}

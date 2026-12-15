@@ -1,6 +1,6 @@
 # 16. One identity applies Terraform everywhere, and a Reviewer approves each apply
 
-Status: Accepted
+Status: Accepted, amended by [ADR 0020](0020-terraform-state-in-azure-storage-and-a-pinned-apply.md), under which the apply's path stores no secret
 
 ## Context
 
@@ -34,6 +34,8 @@ flowchart LR
 | Contributor, at subscription scope | Making and changing the project's Azure resources, such as the registry and the pool | Can't grant roles | infra/azdo/identities.tf |
 | Role Based Access Control Administrator, at subscription scope | Granting the registry's two managed identities their roles | A condition stops it granting or removing Owner, Role Based Access Control Administrator or User Access Administrator | infra/azdo/identities.tf |
 
+*Amended by [ADR 0020](0020-terraform-state-in-azure-storage-and-a-pinned-apply.md): it also holds Storage Blob Data Contributor on the state's container, which infra/bootstrap/state-storage.sh gives it, not Terraform.*
+
 ## Alternatives considered
 
 - Splitting the identity now, one for Azure DevOps and one for Azure and Entra ID. That's what a team would do (below), but here it adds a second pipeline and state with no second person to review either.
@@ -45,8 +47,8 @@ flowchart LR
 - Each apply needs Azure Reviewer, the Reviewers group's one member. If Azure Reviewer's own action starts a run, it can't approve that run, so the developer runs apply-azdo-terraform again from main, and Azure Reviewer approves that run.
 - Two accounts of one person stand in for two people, so in this lab the rule shows the control more than it enforces it.
 - Through Project Collection Administrators, groundwerk-azdo is also an owner of every feed, so apply-azdo-terraform could push to feed innersource ([ADR 0015](0015-only-version-tags-push-to-the-feed.md)). It can also change any check, this approval and feed-publisher's included, but only through a change to infra/azdo that a Reviewer approves twice: in its PR and at its apply.
-- Terraform run by hand signs in as the developer's own account (infra/azdo/versions.tf) and needs neither approval.
-- The one stored secret on this path is HCP Terraform's token, in variable group azdo, which only apply-azdo-terraform may use, and only from main ([ADR 0006](0006-ai-developer-signs-in-with-workload-identities.md)).
+- Terraform run by hand signs in as the developer's own account (infra/azdo/versions.tf) and needs neither approval. *Amended by [ADR 0020](0020-terraform-state-in-azure-storage-and-a-pinned-apply.md): it reaches the state through az login, with Storage Blob Data Contributor on the state's container.*
+- The one stored secret on this path is HCP Terraform's token, in variable group azdo, which only apply-azdo-terraform may use, and only from main ([ADR 0006](0006-ai-developer-signs-in-with-workload-identities.md)). *Amended by [ADR 0020](0020-terraform-state-in-azure-storage-and-a-pinned-apply.md): the token is gone, so this path stores no secret.*
 
 ## What a team would change
 

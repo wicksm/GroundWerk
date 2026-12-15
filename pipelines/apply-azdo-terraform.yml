@@ -1,6 +1,8 @@
 # Pipeline apply-azdo-terraform (IAC-12) plans every change on main to infra/azdo, this file or its
 # template, as groundwerk-azdo, and applies that saved plan once you approve it in the azdo
-# environment.
+# environment. Its state is a blob in an Azure Storage account in the project's own subscription,
+# which it reaches through Entra ID
+# (docs/adr/0020-terraform-state-in-azure-storage-and-a-pinned-apply.md).
 trigger:
   branches:
     include:
@@ -40,9 +42,9 @@ stages:
               workingDirectory: $(System.DefaultWorkingDirectory)/infra/azdo
               inlineScript: |
                 set -euo pipefail
-                terraform init
+                ./init.sh
                 status=0
-                terraform plan -out=tfplan -detailed-exitcode || status=$?
+                terraform plan -lock-timeout=5m -out=tfplan -detailed-exitcode || status=$?
                 if [ "$status" -eq 1 ]; then exit 1; fi
                 if [ "$status" -eq 2 ]; then changes=true; else changes=false; fi
                 echo "##vso[task.setvariable variable=changes;isOutput=true]$changes"
@@ -51,7 +53,6 @@ stages:
               SYSTEM_ACCESSTOKEN: $(System.AccessToken)
               SYSTEM_OIDCREQUESTURI: $(System.OidcRequestUri)
               AZDO_ORG_SERVICE_URL: https://dev.azure.com/mikewicks-lab
-              TF_TOKEN_app_terraform_io: $(TF_TOKEN_app_terraform_io)
               # Terraform's inputs (infra/azdo/variables.tf), from group azdo. The apply takes them
               # from the saved plan.
               TF_VAR_workload: $(workload)
@@ -93,11 +94,41 @@ stages:
                     workingDirectory: $(System.DefaultWorkingDirectory)/infra/azdo
                     inlineScript: |
                       set -euo pipefail
-                      terraform init
-                      terraform apply "$(Pipeline.Workspace)/tfplan/tfplan"
+                      ./init.sh
+                      terraform apply -lock-timeout=5m "$(Pipeline.Workspace)/tfplan/tfplan"
                   env:
                     ARM_USE_OIDC: "true"
                     SYSTEM_ACCESSTOKEN: $(System.AccessToken)
                     SYSTEM_OIDCREQUESTURI: $(System.OidcRequestUri)
                     AZDO_ORG_SERVICE_URL: https://dev.azure.com/mikewicks-lab
-                    TF_TOKEN_app_terraform_io: $(TF_TOKEN_app_terraform_io)
+                    # For init.sh, which names the state from it. The apply takes Terraform's other
+                    # inputs from the saved plan.
+                    TF_VAR_workload: $(workload)
+
+                # Terraform writes errored.tfstate when an apply can't save its state, and a
+                # Microsoft-hosted agent throws it away, so this keeps it in the state's container
+                - task: AzureCLI@3
+                  displayName: Keep errored.tfstate
+                  condition: failed()
+                  inputs:
+                    azureSubscription: azdo-service-connection
+                    scriptType: bash
+                    scriptLocation: inlineScript
+                    workingDirectory: $(System.DefaultWorkingDirectory)/infra/azdo
+                    inlineScript: |
+                      set -euo pipefail
+                      source ./state-names.sh
+                      if [ -f errored.tfstate ]; then
+                        az storage blob upload --auth-mode login \
+                          --account-name "$TF_STATE_ACCOUNT" \
+                          --container-name "$TF_STATE_CONTAINER" \
+                          --name "recovery/${BUILD_BUILDNUMBER}.tfstate" \
+                          --file errored.tfstate \
+                          --overwrite \
+                          -o none
+                        echo "Kept errored.tfstate in the state's container, under recovery."
+                      else
+                        echo "No errored.tfstate to keep."
+                      fi
+                  env:
+                    TF_VAR_workload: $(workload)
