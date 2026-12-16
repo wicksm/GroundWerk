@@ -38,3 +38,4 @@ Some ADRs cite IDs such as AI-5, CICD-1, GATE-6, CODE-3, OBS-1 and DR-10. They n
 | [ADR 0020](0020-terraform-state-in-azure-storage-and-a-pinned-apply.md) | Terraform's state lives in Azure Storage outside any root, and the apply runs only the Terraform and providers the repo pins | Accepted | Yes |
 | [ADR 0021](0021-a-package-version-covers-its-telemetry.md) | A package's version covers its telemetry, not only its public API | Accepted | Yes |
 | [ADR 0022](0022-the-azure-devops-organization-comes-from-where-each-tool-runs.md) | The Azure DevOps organization comes from where each tool runs, so no file names it | Accepted | Yes |
+| [ADR 0023](0023-a-person-sets-auto-complete-with-one-command.md) | A person sets each PR's auto-complete with one command, and the bots still can't complete a PR | Accepted | Yes |

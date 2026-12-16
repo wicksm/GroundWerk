@@ -1,0 +1,18 @@
+{
+  "name": "auto-complete",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Sets a PR's auto-complete to a squash merge whose message is \"Merged PR N: \" and its title, as the person who runs it (docs/adr/0023)",
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "check": "tsc",
+    "test": "node --test set-auto-complete.test.ts"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.2",
+    "typescript": "7.0.2"
+  }
+}
