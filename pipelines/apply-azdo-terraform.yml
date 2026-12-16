@@ -52,7 +52,7 @@ stages:
               ARM_USE_OIDC: "true"
               SYSTEM_ACCESSTOKEN: $(System.AccessToken)
               SYSTEM_OIDCREQUESTURI: $(System.OidcRequestUri)
-              AZDO_ORG_SERVICE_URL: https://dev.azure.com/mikewicks-lab
+              AZDO_ORG_SERVICE_URL: $(System.CollectionUri)
               # Terraform's inputs (infra/azdo/variables.tf), from group azdo. The apply takes them
               # from the saved plan.
               TF_VAR_workload: $(workload)
@@ -100,7 +100,7 @@ stages:
                     ARM_USE_OIDC: "true"
                     SYSTEM_ACCESSTOKEN: $(System.AccessToken)
                     SYSTEM_OIDCREQUESTURI: $(System.OidcRequestUri)
-                    AZDO_ORG_SERVICE_URL: https://dev.azure.com/mikewicks-lab
+                    AZDO_ORG_SERVICE_URL: $(System.CollectionUri)
                     # For init.sh, which names the state from it. The apply takes Terraform's other
                     # inputs from the saved plan.
                     TF_VAR_workload: $(workload)

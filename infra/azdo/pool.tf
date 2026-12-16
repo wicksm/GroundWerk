@@ -43,7 +43,7 @@ resource "azurerm_managed_devops_pool" "pool" {
 
   azure_devops_organization {
     organization {
-      url         = "https://dev.azure.com/mikewicks-lab"
+      url         = local.organization_url
       projects    = [data.azuredevops_project.groundwerk.name]
       parallelism = 1
     }

@@ -2,10 +2,23 @@
 // groundwerk-renovate, and Renovate opens an upgrade PR in each repo the pipeline names when one
 // of the shared packages, a release tag of the ci template or a pipeline task has
 // a new version (docs/adr/0010). The pipeline gives it the token in RENOVATE_TOKEN, and the repos
-// in RENOVATE_REPOSITORIES, from the private Settings repo (docs/adr/0012).
+// in RENOVATE_REPOSITORIES, from the private Settings repo (docs/adr/0012). The organization's
+// address comes from SYSTEM_COLLECTIONURI, which Azure Pipelines sets from the run, or from
+// AZDO_ORG_SERVICE_URL, which the dev container builds from AZDO_ORG, so no file names it
+// (docs/adr/0022-the-azure-devops-organization-comes-from-where-each-tool-runs.md).
+const address = process.env.SYSTEM_COLLECTIONURI || process.env.AZDO_ORG_SERVICE_URL || '';
+const url = URL.canParse(address) ? new URL(address) : undefined;
+const organization = url?.pathname.split('/')[1];
+if (!organization) {
+  throw new Error(
+    "Neither SYSTEM_COLLECTIONURI nor AZDO_ORG_SERVICE_URL holds the Azure DevOps organization's address. Set AZDO_ORG on the dev VM to the organization's name, then rebuild the dev container.",
+  );
+}
+const endpoint = `${url.origin}/${organization}/`;
+
 module.exports = {
   platform: 'azure',
-  endpoint: 'https://dev.azure.com/mikewicks-lab/',
+  endpoint,
 
   // With what the pipeline sets, this file is the whole config, so the repos need no renovate.json
   // and get no onboarding PR
@@ -69,7 +82,7 @@ module.exports = {
   hostRules: [
     {
       hostType: 'nuget',
-      matchHost: 'https://pkgs.dev.azure.com/mikewicks-lab/',
+      matchHost: `https://pkgs.dev.azure.com/${organization}/`,
       username: 'renovate',
       // Empty only when npm run check checks this file, outside the pipeline
       password: process.env.RENOVATE_TOKEN ?? '',

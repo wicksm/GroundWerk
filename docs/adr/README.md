@@ -27,7 +27,7 @@ Some ADRs cite IDs such as AI-5, CICD-1, GATE-6, CODE-3, OBS-1 and DR-10. They n
 | [ADR 0009](0009-innersource-packages-and-releases.md) | GroundWerk.InnerSource's packages go to their own feed and release by tag | Accepted, amended by [ADR 0014](0014-releases-go-to-nuget-org-from-github.md) and [ADR 0015](0015-only-version-tags-push-to-the-feed.md) | Yes, as amended |
 | [ADR 0010](0010-renovate-and-minimum-versions.md) | Renovate opens upgrade PRs as its own identity, and builds hold to minimum versions | Accepted | Yes |
 | [ADR 0011](0011-stories-go-to-prs-through-a-claude-code-skill.md) | People take stories to PRs through a Claude Code skill, which codes through a subagent | Accepted | Yes |
-| [ADR 0012](0012-environment-names-come-from-settings.md) | Environment names come from a private Settings repo | Accepted | Yes |
+| [ADR 0012](0012-environment-names-come-from-settings.md) | Environment names come from a private Settings repo | Accepted, amended by [ADR 0022](0022-the-azure-devops-organization-comes-from-where-each-tool-runs.md) | Yes, as amended |
 | [ADR 0013](0013-main-and-tags-are-mirrored-to-github.md) | Main and the tags are mirrored to GitHub with their whole history, the old names renamed and every address rewritten, through a deploy key per repo | Accepted | Yes |
 | [ADR 0014](0014-releases-go-to-nuget-org-from-github.md) | Releases also go to nuget.org from GitHub, GroundWerk restores only from there, and only a push job signs in to the feed | Accepted, amended by [ADR 0015](0015-only-version-tags-push-to-the-feed.md) | Yes, as amended |
 | [ADR 0015](0015-only-version-tags-push-to-the-feed.md) | Only a version tag's build pushes to the feed, as its own identity | Accepted | Yes |
@@ -37,3 +37,4 @@ Some ADRs cite IDs such as AI-5, CICD-1, GATE-6, CODE-3, OBS-1 and DR-10. They n
 | [ADR 0019](0019-endpoints-are-minimal-apis.md) | Endpoints are minimal APIs, one class per resource | Accepted | Yes |
 | [ADR 0020](0020-terraform-state-in-azure-storage-and-a-pinned-apply.md) | Terraform's state lives in Azure Storage outside any root, and the apply runs only the Terraform and providers the repo pins | Accepted | Yes |
 | [ADR 0021](0021-a-package-version-covers-its-telemetry.md) | A package's version covers its telemetry, not only its public API | Accepted | Yes |
+| [ADR 0022](0022-the-azure-devops-organization-comes-from-where-each-tool-runs.md) | The Azure DevOps organization comes from where each tool runs, so no file names it | Accepted | Yes |

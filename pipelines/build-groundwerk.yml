@@ -32,7 +32,7 @@ extends:
     image: ${{ variables.registry }}/build-image@sha256:c148da1adfc306c0dd0a5e86302cfbab62a7a25da4cf6d853897cf1201f6dcb8
     registryConnection: registry-pull
     sonarConnection: sonarqube-cloud
-    sonarOrganization: mikewicks-lab
+    sonarOrganization: ${{ coalesce(variables.sonarOrganization, 'missing') }}
     sonarProjectKey: ${{ variables.sonarProjectKey }}
     # GroundWerk is the project's name in SonarQube Cloud. Left out of coverage: the AppHost, which
     # only starts the apps on a dev machine, so no test runs it, and tools, whose code build.cs

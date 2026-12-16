@@ -2,7 +2,7 @@
   "mcpServers": {
     "azdo": {
       "command": "npx",
-      "args": ["-y", "@azure-devops/mcp@2.11.0", "mikewicks-lab", "-a", "azcli"]
+      "args": ["-y", "@azure-devops/mcp@2.11.0", "${AZDO_ORG}", "-a", "azcli"]
     }
   }
 }

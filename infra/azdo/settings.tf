@@ -11,14 +11,6 @@ resource "azuredevops_git_repository" "settings" {
   }
 }
 
-data "azuredevops_client_config" "current" {}
-
-# The organization's address as the provider has it, from AZDO_ORG_SERVICE_URL, without a trailing
-# slash
-locals {
-  organization_url = trimsuffix(data.azuredevops_client_config.current.organization_url, "/")
-}
-
 # The repos Renovate updates, as project/repo
 locals {
   renovate_repositories = [

@@ -39,11 +39,19 @@
     // Keeps all of Claude Code's state in the volume above.
     "CLAUDE_CONFIG_DIR": "/home/ubuntu/.claude"
   },
-  // Puts ubuntu's Aspire CLI and Azure Artifacts Credential Provider on PATH for VS Code, its
-  // terminals and Claude Code. A container job doesn't read this file, so its AppHost build uses
-  // dnx instead, and it signs in to Azure Artifacts with NuGetAuthenticate (Dockerfile).
+  // Set for VS Code, its terminals and Claude Code. A container job doesn't read this file.
   "remoteEnv": {
-    "PATH": "${containerEnv:PATH}:/home/ubuntu/.dotnet/tools"
+    // Puts ubuntu's Aspire CLI and Azure Artifacts Credential Provider on PATH. A container job's
+    // AppHost build uses dnx instead, and it signs in to Azure Artifacts with NuGetAuthenticate
+    // (Dockerfile).
+    "PATH": "${containerEnv:PATH}:/home/ubuntu/.dotnet/tools",
+    // The Azure DevOps organization's name, from the dev VM, where each developer sets it once, so
+    // no file names it. .mcp.json passes it to the Azure DevOps MCP server
+    // (docs/adr/0022-the-azure-devops-organization-comes-from-where-each-tool-runs.md).
+    "AZDO_ORG": "${localEnv:AZDO_ORG}",
+    // The organization's address, built from AZDO_ORG, for Terraform run by hand in infra/azdo and
+    // Renovate's config check, which a pipeline gets from its run instead.
+    "AZDO_ORG_SERVICE_URL": "https://dev.azure.com/${localEnv:AZDO_ORG}"
   },
   // Aspire labels the AppHost's ports for VS Code as it starts them: api's, jobs' and the
   // dashboard's two. Every other port stays unforwarded.
