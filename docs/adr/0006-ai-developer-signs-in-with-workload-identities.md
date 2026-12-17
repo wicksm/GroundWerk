@@ -1,6 +1,6 @@
 # 6. The AI developer signs in with workload identities and pushes only its own branches
 
-Status: Accepted, amended by [ADR 0020](0020-terraform-state-in-azure-storage-and-a-pinned-apply.md), under which variable group azdo holds no secret
+Status: Accepted, amended by [ADR 0020](0020-terraform-state-in-azure-storage-and-a-pinned-apply.md), under which variable group azdo holds no secret, and by [ADR 0025](0025-the-ai-developer-works-in-a-sub-area-of-each-teams-area.md), under which the AI developer works in a sub-area of each team's area
 
 ## Context
 
@@ -20,7 +20,7 @@ flowchart LR
 ```
 
 - It signs in as groundwerk-ai-developer through the ai-developer service connection, of the Azure DevOps type, which uses workload identity federation, so nothing it uses is stored. The pipeline step asks the Azure CLI for two Entra tokens: one for Azure DevOps, which git push and the Azure DevOps MCP server use, and one for the claude-api-audience app registration, which Anthropic's workload identity federation exchanges for Claude API access in the ai-developer Console workspace. That workspace has a $100 monthly spend limit, and the run stops when the credits run out instead of retrying.
-- Its permissions come from the AI Developers group: Readers, plus Create branch and Contribute to pull requests on GroundWerk, Contribute denied on main, and Edit work items only in the areas listed in infra/azdo/ai-developer.tf, today AI. A branch's creator gets Contribute on that branch alone, so it pushes only to branches it made. It can't complete a PR into main, so a person completes its PRs.
+- Its permissions come from the AI Developers group: Readers, plus Create branch and Contribute to pull requests on GroundWerk, Contribute denied on main, and Edit work items only in the areas listed in infra/azdo/ai-developer.tf, today AI. A branch's creator gets Contribute on that branch alone, so it pushes only to branches it made. It can't complete a PR into main, so a person completes its PRs. *Amended by [ADR 0025](0025-the-ai-developer-works-in-a-sub-area-of-each-teams-area.md): the areas are now a sub-area named AI Developer under areas Domain and Platform, and no longer area AI.*
 - A story or bug for the AI developer goes in one of those areas. Its program refuses an item in any other area before the agent starts or anything changes, and the group's permissions would refuse the edit anyway, since its Edit work items covers only those areas. The agent's work item tool may only read, which the guard enforces, so only the program changes the item.
 - Each PR it opens needs two approvals: one from a member of Senior Reviewers, the group its program makes the PR's required reviewer, and one from a member of Reviewers, which main's policy requires on every PR. A push to a PR's branch takes back its approvals. Both groups' members are added by hand, and no account is in both, since one account in both would approve its PRs alone.
 - Only pipeline run-ai-developer may use the connection, and only from main. The pipeline has no CI trigger, so a person runs it by hand, and it takes only an item a person has tagged ai-developer.

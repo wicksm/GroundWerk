@@ -35,12 +35,18 @@ export function refusal(toolName: string, input: unknown, item: WorkItemRef): st
   return undefined;
 }
 
+// A listed area's path, as a work item's area path writes it: the list writes Platform/AI
+// Developer, and the item GroundWerk\Platform\AI Developer
+export function areaPathOf(area: string, project: string): string {
+  return `${project}\\${area.replaceAll("/", "\\")}`;
+}
+
 // Whether an item's area path is one of the areas, written project\area, or under one, ignoring
 // case, as Azure DevOps does
 export function inAreas(areaPath: string, project: string, areas: readonly string[]): boolean {
   const path = areaPath.toLowerCase();
   return areas.some((area) => {
-    const listed = `${project}\\${area}`.toLowerCase();
+    const listed = areaPathOf(area, project).toLowerCase();
     return path === listed || path.startsWith(`${listed}\\`);
   });
 }

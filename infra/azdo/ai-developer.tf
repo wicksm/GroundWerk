@@ -66,13 +66,16 @@ resource "azuredevops_git_permissions" "ai_developers_main" {
   }
 }
 
-# The areas under the project's root whose work items the AI developer may edit. A story or bug for
-# the AI developer goes in one of these areas. Linking a PR to its work item needs Edit work
+# The areas whose work items the AI developer may edit: in each team's area, a sub-area named AI
+# Developer, written from the project's root with / between areas. A story or bug for the AI
+# developer goes in its team's sub-area, so it still counts under that team's area. Area AI holds
+# work on the skill and the AI developer itself, so it has no sub-area. The sub-areas are made in
+# Project settings, as the teams' areas were. Linking a PR to its work item needs Edit work
 # items, which Readers don't have, so the group gets it in these areas alone, as Renovate's gets
 # it in Platform alone. settings.tf writes this list to Settings for the program, which refuses
-# an item in any other area (docs/adr/0006).
+# an item in any other area (docs/adr/0025).
 locals {
-  ai_developer_areas = ["AI"]
+  ai_developer_areas = ["Domain/AI Developer", "Platform/AI Developer"]
 }
 
 resource "azuredevops_area_permissions" "ai_developers" {

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { inAreas, printable, refusal } from "./guard.ts";
+import { areaPathOf, inAreas, printable, refusal } from "./guard.ts";
 import type { WorkItemRef } from "./guard.ts";
 
 const story: WorkItemRef = { id: "61", branchPrefix: "story" };
@@ -83,6 +83,30 @@ test("allows an item in a listed area or under one", () => {
 test("refuses an item outside the listed areas", () => {
   for (const areaPath of ["Project", "Project\\Platform", "Project\\AIX", "Project\\AIX\\Agents", "Other\\AI", "AI"]) {
     assert.equal(inAreas(areaPath, "Project", ["AI"]), false, areaPath);
+  }
+});
+
+test("writes a listed area as a work item's area path", () => {
+  assert.equal(areaPathOf("Platform/AI Developer", "GroundWerk"), "GroundWerk\\Platform\\AI Developer");
+});
+
+test("allows an item in a team's AI Developer sub-area or under one", () => {
+  const areas = ["Domain/AI Developer", "Platform/AI Developer"];
+  assert.equal(inAreas("GroundWerk\\Platform\\AI Developer", "GroundWerk", areas), true);
+  assert.equal(inAreas("GroundWerk\\Platform\\AI Developer\\Agents", "GroundWerk", areas), true);
+  assert.equal(inAreas("groundwerk\\domain\\ai developer", "GroundWerk", areas), true);
+});
+
+test("refuses an item outside the teams' AI Developer sub-areas", () => {
+  const areas = ["Domain/AI Developer", "Platform/AI Developer"];
+  for (const areaPath of [
+    "GroundWerk\\AI",
+    "GroundWerk\\Platform",
+    "GroundWerk\\Platform\\AI Developers",
+    "GroundWerk\\AI\\AI Developer",
+    "GroundWerk",
+  ]) {
+    assert.equal(inAreas(areaPath, "GroundWerk", areas), false, areaPath);
   }
 });
 

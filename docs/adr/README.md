@@ -21,7 +21,7 @@ Some ADRs cite IDs such as AI-5, CICD-1, GATE-6, CODE-3, OBS-1 and DR-10. They n
 | [ADR 0003](0003-run-locally-with-the-apphost.md) | Run the solution locally with an Aspire AppHost | Accepted | Partly |
 | [ADR 0004](0004-tests-make-their-own-always-encrypted-keys.md) | Tests make their own Always Encrypted keys | Accepted | Not yet |
 | [ADR 0005](0005-one-build-script.md) | One build script, run the same way on every machine | Accepted | Yes |
-| [ADR 0006](0006-ai-developer-signs-in-with-workload-identities.md) | The AI developer signs in with workload identities and pushes only its own branches | Accepted, amended by [ADR 0020](0020-terraform-state-in-azure-storage-and-a-pinned-apply.md) | Yes, as amended |
+| [ADR 0006](0006-ai-developer-signs-in-with-workload-identities.md) | The AI developer signs in with workload identities and pushes only its own branches | Accepted, amended by [ADR 0020](0020-terraform-state-in-azure-storage-and-a-pinned-apply.md) and [ADR 0025](0025-the-ai-developer-works-in-a-sub-area-of-each-teams-area.md) | Yes, as amended |
 | [ADR 0007](0007-one-dev-and-build-image.md) | One image for the dev container and the build | Accepted | Partly |
 | [ADR 0008](0008-pr-build-gates-on-sonarqube-and-gitleaks.md) | The PR build runs in the dev image and gates on SonarQube Cloud and gitleaks | Accepted, amended by [ADR 0009](0009-innersource-packages-and-releases.md) and [ADR 0014](0014-releases-go-to-nuget-org-from-github.md) | Yes, as amended |
 | [ADR 0009](0009-innersource-packages-and-releases.md) | GroundWerk.InnerSource's packages go to their own feed and release by tag | Accepted, amended by [ADR 0014](0014-releases-go-to-nuget-org-from-github.md) and [ADR 0015](0015-only-version-tags-push-to-the-feed.md) | Yes, as amended |
@@ -40,3 +40,4 @@ Some ADRs cite IDs such as AI-5, CICD-1, GATE-6, CODE-3, OBS-1 and DR-10. They n
 | [ADR 0022](0022-the-azure-devops-organization-comes-from-where-each-tool-runs.md) | The Azure DevOps organization comes from where each tool runs, so no file names it | Accepted | Yes |
 | [ADR 0023](0023-a-person-sets-auto-complete-with-one-command.md) | A person sets each PR's auto-complete with one command, and the bots still can't complete a PR | Accepted | Yes |
 | [ADR 0024](0024-the-maintainer-approves-each-release-to-nuget-org.md) | The maintainer approves each release to nuget.org | Accepted | Yes |
+| [ADR 0025](0025-the-ai-developer-works-in-a-sub-area-of-each-teams-area.md) | The AI developer works in a sub-area of each team's area | Accepted | Yes |

@@ -11,7 +11,7 @@ import { delimiter, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { query } from "@anthropic-ai/claude-agent-sdk";
 import type { HookCallback, Options, SDKMessage, SDKResultMessage } from "@anthropic-ai/claude-agent-sdk";
-import { branchPattern, inAreas, printable, refusal } from "./guard.ts";
+import { areaPathOf, branchPattern, inAreas, printable, refusal } from "./guard.ts";
 import type { WorkItemRef } from "./guard.ts";
 
 const AZURE_DEVOPS = "499b84ac-1321-427f-aa17-267ca6975798"; // Azure DevOps in Entra ID
@@ -91,7 +91,17 @@ if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(revi
   fail("SENIOR_REVIEWERS_ID must be the Senior Reviewers group's ID, from Settings' variables.yml.");
 }
 // An unset Settings variable reaches the program as its own $(name)
-if (areas.some((area) => !area || area.includes("$(") || area.includes("\\"))) {
+if (
+  areas.some(
+    (area) =>
+      !area ||
+      area.includes("$(") ||
+      area.includes("\\") ||
+      area.startsWith("/") ||
+      area.endsWith("/") ||
+      area.includes("//"),
+  )
+) {
   fail("AI_DEVELOPER_AREAS must list the areas whose work items the AI developer may edit, from Settings' variables.yml.");
 }
 
@@ -161,7 +171,7 @@ if (["Resolved", "Closed", "Removed"].includes(state)) {
 // The group may edit work items only in these areas. This stops the run before the Claude token
 // exchange, any change to the item and the agent (docs/adr/0006).
 if (!inAreas(areaPath, project, areas)) {
-  const listed = areas.map((area) => `${project}\\${area}`).join(", ");
+  const listed = areas.map((area) => areaPathOf(area, project)).join(", ");
   fail(`${kind} ${workItemId} is in area ${areaPath}, and the AI developer takes items only in ${listed} (infra/azdo/ai-developer.tf).`);
 }
 const item: WorkItemRef = { id: workItemId, branchPrefix };
