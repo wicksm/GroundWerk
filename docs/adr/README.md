@@ -1,6 +1,6 @@
 # Architecture decision records
 
-Each ADR here records one decision: its context, the decision, the alternatives it was chosen over and its consequences. An ADR may add a section, as [ADR 0016](0016-one-identity-applies-terraform-and-a-reviewer-approves.md) adds What a team would change. They're numbered in the order they were made, and a new one takes the next free number on main when its PR opens. Its PR is where it's proposed, so every ADR on main is accepted.
+Each ADR here records one decision: its context, the decision, the alternatives it was chosen over and its consequences. An ADR may add a section, as [ADR 0016](0016-one-identity-applies-terraform-and-a-reviewer-approves.md) adds What a team would change. They're numbered in the order they were made, and a new one takes the next free number on main when its PR opens. Its PR is where it's proposed, so every ADR on main is accepted. Once an ADR is on main, its decision changes only through a new ADR that amends or supersedes it, never by editing its own words. A list in an ADR is a record as of its date, and the code holds the current one.
 
 ## What each status means
 
@@ -29,7 +29,7 @@ Some ADRs cite IDs such as AI-5, CICD-1, GATE-6, CODE-3, OBS-1 and DR-10. They n
 | [ADR 0011](0011-stories-go-to-prs-through-a-claude-code-skill.md) | People take stories to PRs through a Claude Code skill, which codes through a subagent | Accepted | Yes |
 | [ADR 0012](0012-environment-names-come-from-settings.md) | Environment names come from a private Settings repo | Accepted, amended by [ADR 0022](0022-the-azure-devops-organization-comes-from-where-each-tool-runs.md) | Yes, as amended |
 | [ADR 0013](0013-main-and-tags-are-mirrored-to-github.md) | Main and the tags are mirrored to GitHub with their whole history, the old names renamed and every address rewritten, through a deploy key per repo | Accepted | Yes |
-| [ADR 0014](0014-releases-go-to-nuget-org-from-github.md) | Releases also go to nuget.org from GitHub, GroundWerk restores only from there, and only a push job signs in to the feed | Accepted, amended by [ADR 0015](0015-only-version-tags-push-to-the-feed.md) | Yes, as amended |
+| [ADR 0014](0014-releases-go-to-nuget-org-from-github.md) | Releases also go to nuget.org from GitHub, GroundWerk restores only from there, and only a push job signs in to the feed | Accepted, amended by [ADR 0015](0015-only-version-tags-push-to-the-feed.md) and [ADR 0024](0024-the-maintainer-approves-each-release-to-nuget-org.md) | Yes, as amended |
 | [ADR 0015](0015-only-version-tags-push-to-the-feed.md) | Only a version tag's build pushes to the feed, as its own identity | Accepted | Yes |
 | [ADR 0016](0016-one-identity-applies-terraform-and-a-reviewer-approves.md) | One identity applies Terraform everywhere, and a Reviewer approves each apply | Accepted, amended by [ADR 0020](0020-terraform-state-in-azure-storage-and-a-pinned-apply.md) | Yes, as amended |
 | [ADR 0017](0017-the-dacpac-owns-the-schema.md) | The dacpac owns the schema, and EF Core maps it without migrations | Accepted | Yes |
@@ -39,3 +39,4 @@ Some ADRs cite IDs such as AI-5, CICD-1, GATE-6, CODE-3, OBS-1 and DR-10. They n
 | [ADR 0021](0021-a-package-version-covers-its-telemetry.md) | A package's version covers its telemetry, not only its public API | Accepted | Yes |
 | [ADR 0022](0022-the-azure-devops-organization-comes-from-where-each-tool-runs.md) | The Azure DevOps organization comes from where each tool runs, so no file names it | Accepted | Yes |
 | [ADR 0023](0023-a-person-sets-auto-complete-with-one-command.md) | A person sets each PR's auto-complete with one command, and the bots still can't complete a PR | Accepted | Yes |
+| [ADR 0024](0024-the-maintainer-approves-each-release-to-nuget-org.md) | The maintainer approves each release to nuget.org | Accepted | Yes |
