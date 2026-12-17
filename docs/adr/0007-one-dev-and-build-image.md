@@ -2,7 +2,7 @@
 
 Status: Accepted
 
-Not built yet: Testcontainers, which a later story's container tests bring.
+Not built yet: Testcontainers, which a later story's container tests bring. *Built by [ADR 0026](0026-integration-tests-run-sql-server-in-a-container.md): the integration tests now run SQL Server with Testcontainers on every PR build.*
 
 ## Context
 

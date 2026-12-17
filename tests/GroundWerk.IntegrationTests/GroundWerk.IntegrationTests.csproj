@@ -1,0 +1,40 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <!-- The dacpac that the SQL project builds, which SqlServerFixture deploys. -->
+    <DacpacPath>$([System.IO.Path]::GetFullPath('$(MSBuildProjectDirectory)/../../src/GroundWerk.Database/bin/$(Configuration)/GroundWerk.Database.dacpac'))</DacpacPath>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" />
+    <PackageReference Include="Microsoft.Extensions.TimeProvider.Testing" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="Microsoft.SqlServer.DacFx" />
+    <PackageReference Include="Microsoft.Testing.Extensions.CodeCoverage" />
+    <PackageReference Include="Testcontainers.MsSql" />
+    <PackageReference Include="xunit.runner.visualstudio">
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+      <PrivateAssets>all</PrivateAssets>
+    </PackageReference>
+    <PackageReference Include="xunit.v3" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\GroundWerk.Host\GroundWerk.Host.csproj" />
+    <!-- Built before the tests so its dacpac is ready. -->
+    <ProjectReference Include="..\..\src\GroundWerk.Database\GroundWerk.Database.sqlproj" ReferenceOutputAssembly="false" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- SqlServerFixture reads these from the assembly's metadata. The image and tag come from
+         Directory.Build.props, the same tag the AppHost runs. -->
+    <AssemblyMetadata Include="DacpacPath" Value="$(DacpacPath)" />
+    <AssemblyMetadata Include="SqlServerImage" Value="$(SqlServerImage):$(SqlServerImageTag)" />
+  </ItemGroup>
+
+</Project>

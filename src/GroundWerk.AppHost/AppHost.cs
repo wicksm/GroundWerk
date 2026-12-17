@@ -1,14 +1,20 @@
+using System.Reflection;
 using GroundWerk.AppHost;
 
 var builder = DistributedApplication.CreateBuilder(args);
 
-// SQL Server 2025 at a specific tag, never a moving one such as 2025-latest, since container
-// tests run the AppHost's image and tag (AGENTS.md). The tag is from MCR's list at
-// https://mcr.microsoft.com/v2/mssql/server/tags/list. Port 14330, not 1433, so it can't clash
-// with a SQL Server already installed. With no data volume and a session lifetime, each run
-// starts a fresh container, and Aspire makes its password, so there's no secret to set up.
+// SQL Server 2025 at the specific tag in Directory.Build.props, never a moving one such as
+// 2025-latest, since the integration tests run the same image and tag (AGENTS.md). The csproj
+// writes the tag into the assembly's metadata. Only the tag is set here, so Aspire.Hosting.SqlServer
+// keeps its own registry and image, mcr.microsoft.com and mssql/server, which the tests' image in
+// Directory.Build.props matches. Port 14330, not 1433, so it can't clash with a SQL Server already
+// installed. With no data volume and a session lifetime, each run starts a fresh container, and
+// Aspire makes its password, so there's no secret to set up.
+var sqlServerImageTag = typeof(DatabaseProject).Assembly.GetCustomAttributes<AssemblyMetadataAttribute>()
+    .SingleOrDefault(attribute => attribute.Key == "SqlServerImageTag")?.Value
+    ?? throw new InvalidOperationException("The AppHost's assembly has no SqlServerImageTag metadata, which its csproj sets.");
 var sql = builder.AddSqlServer("sql", port: 14330)
-    .WithImageTag("2025-CU11-ubuntu-24.04");
+    .WithImageTag(sqlServerImageTag);
 
 var database = sql.AddDatabase("groundwerk");
 

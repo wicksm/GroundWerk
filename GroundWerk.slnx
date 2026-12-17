@@ -9,6 +9,7 @@
     <Project Path="src/GroundWerk.Infrastructure/GroundWerk.Infrastructure.csproj" />
   </Folder>
   <Folder Name="/tests/">
+    <Project Path="tests/GroundWerk.IntegrationTests/GroundWerk.IntegrationTests.csproj" />
     <Project Path="tests/GroundWerk.UnitTests/GroundWerk.UnitTests.csproj" />
   </Folder>
 </Solution>

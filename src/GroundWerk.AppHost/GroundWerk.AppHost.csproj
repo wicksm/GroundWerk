@@ -13,6 +13,8 @@
   </ItemGroup>
   <ItemGroup>
     <AssemblyMetadata Include="DatabaseProjectPath" Value="$(DatabaseProjectPath)" />
+    <!-- SQL Server's tag, from Directory.Build.props, which the integration tests read too. -->
+    <AssemblyMetadata Include="SqlServerImageTag" Value="$(SqlServerImageTag)" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Aspire.Hosting.SqlServer" />

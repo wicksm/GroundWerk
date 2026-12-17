@@ -11,4 +11,13 @@
     <!-- MinVer reads version tags such as v1.2.0 (docs/adr/0005). -->
     <MinVerTagPrefix>v</MinVerTagPrefix>
   </PropertyGroup>
+  <PropertyGroup>
+    <!-- The one place the SQL Server image and tag are written. The AppHost reads the tag, keeping
+         Aspire.Hosting.SqlServer's own registry and image, and the integration tests read both, so
+         they run the image and tag the AppHost runs (docs/adr/0026). The tag is a specific one,
+         never a moving one such as 2025-latest, from MCR's list at
+         https://mcr.microsoft.com/v2/mssql/server/tags/list. -->
+    <SqlServerImage>mcr.microsoft.com/mssql/server</SqlServerImage>
+    <SqlServerImageTag>2025-CU11-ubuntu-24.04</SqlServerImageTag>
+  </PropertyGroup>
 </Project>
