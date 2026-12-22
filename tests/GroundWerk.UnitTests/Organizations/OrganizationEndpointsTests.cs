@@ -19,11 +19,12 @@ public class OrganizationEndpointsTests
     private static readonly DateTimeOffset Now = new(2026, 12, 4, 8, 30, 0, TimeSpan.Zero);
 
     private readonly FakeOrganizationRepository organizations = new();
+    private readonly FakeOutbox outbox = new();
     private readonly FakeUnitOfWork unitOfWork;
 
     public OrganizationEndpointsTests()
     {
-        unitOfWork = new FakeUnitOfWork(organizations);
+        unitOfWork = new FakeUnitOfWork(organizations, outbox);
     }
 
     [Fact]
@@ -41,6 +42,11 @@ public class OrganizationEndpointsTests
         Assert.Equal(1, unitOfWork.Saves);
         var saved = Assert.Single(organizations.Saved);
         Assert.Equal("Example Organization", saved.Name);
+        var created = Assert.Single(outbox.Saved);
+        Assert.Equal(1, created.OrganizationId);
+        Assert.Equal("Example Organization", created.Name);
+        Assert.Equal("Active", created.Status);
+        Assert.Equal(Now.UtcDateTime, created.CreatedAt);
     }
 
     [Theory]
@@ -85,6 +91,7 @@ public class OrganizationEndpointsTests
         Assert.Equal(400, problem.GetProperty("status").GetInt32());
         Assert.Equal(JsonValueKind.Array, problem.GetProperty("errors").GetProperty("name").ValueKind);
         Assert.Equal(0, unitOfWork.Saves);
+        Assert.Empty(outbox.Saved);
     }
 
     [Fact]
@@ -197,6 +204,7 @@ public class OrganizationEndpointsTests
             builder.ConfigureTestServices(services =>
             {
                 services.AddSingleton<IOrganizationRepository>(organizations);
+                services.AddSingleton<IOutbox>(outbox);
                 services.AddSingleton<IUnitOfWork>(unitOfWork);
                 services.AddSingleton<TimeProvider>(new FakeTimeProvider(Now));
             });

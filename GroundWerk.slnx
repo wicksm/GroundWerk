@@ -7,6 +7,7 @@
     <Project Path="src/GroundWerk.Domain/GroundWerk.Domain.csproj" />
     <Project Path="src/GroundWerk.Host/GroundWerk.Host.csproj" />
     <Project Path="src/GroundWerk.Infrastructure/GroundWerk.Infrastructure.csproj" />
+    <Project Path="src/GroundWerk.Workers.OutboxRelay/GroundWerk.Workers.OutboxRelay.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/GroundWerk.IntegrationTests/GroundWerk.IntegrationTests.csproj" />

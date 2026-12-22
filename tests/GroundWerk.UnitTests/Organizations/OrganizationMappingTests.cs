@@ -96,7 +96,7 @@ public partial class OrganizationMappingTests
     [Fact]
     public void TheDacpacSequenceStartsAndIncrementsAsTheModelDoes()
     {
-        var script = ReadDatabaseFile("Sequences", "OrganizationIds.sql");
+        var script = DatabaseFiles.Read("Sequences", "OrganizationIds.sql");
         var sequence = Model.FindSequence("OrganizationIds", "dbo")!;
 
         var startWith = StartWith().Match(script);
@@ -111,7 +111,7 @@ public partial class OrganizationMappingTests
     [Fact]
     public void TheDacpacStatusCheckListsExactlyTheStatusNames()
     {
-        var script = ReadDatabaseFile("Tables", "Organizations.sql");
+        var script = DatabaseFiles.Read("Tables", "Organizations.sql");
 
         var check = StatusCheck().Match(script);
 
@@ -155,20 +155,6 @@ public partial class OrganizationMappingTests
         var options = new DbContextOptionsBuilder<GroundWerkDbContext>().UseSqlServer().Options;
         using var context = new GroundWerkDbContext(options);
         return read(context);
-    }
-
-    private static string ReadDatabaseFile(params string[] path) =>
-        File.ReadAllText(Path.Combine([RepoRoot(), "src", "GroundWerk.Database", .. path]));
-
-    private static string RepoRoot()
-    {
-        var directory = new DirectoryInfo(AppContext.BaseDirectory);
-        while (directory is not null && !File.Exists(Path.Combine(directory.FullName, "GroundWerk.slnx")))
-        {
-            directory = directory.Parent;
-        }
-
-        return directory?.FullName ?? throw new InvalidOperationException("No GroundWerk.slnx above the test's folder.");
     }
 
     [GeneratedRegex(@"START\s+WITH\s+(\d+)", RegexOptions.IgnoreCase)]

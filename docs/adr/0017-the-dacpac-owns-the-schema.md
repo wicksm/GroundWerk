@@ -1,6 +1,6 @@
 # 17. The dacpac owns the schema, and EF Core maps it without migrations
 
-Status: Accepted
+Status: Accepted, amended by [ADR 0027](0027-events-go-through-an-outbox-and-are-sent-at-least-once.md), for the outbox table
 
 ## Context
 
@@ -11,10 +11,12 @@ The organizations table is the first the app saves to, so the schema needs one o
 - The dacpac owns the schema. src/GroundWerk.Database holds one file per object, such as Tables/Organizations.sql and Sequences/OrganizationIds.sql, and build.cs builds them into the dacpac. A deploy compares the dacpac with the database and works out each change itself.
 - EF Core only maps that schema, by written configuration that matches it: one IEntityTypeConfiguration per entity in Infrastructure, with its table, schema, column types and lengths spelled out (AGENTS.md). There are no migrations, and nothing calls EnsureCreated or Database.Migrate.
 - IDs come from a sequence in the dacpac, such as dbo.OrganizationIds, which EF Core reads in blocks with HiLo, so an ID is known before its insert. GroundWerkDbContext declares each sequence once, in OnModelCreating, with the dacpac's START WITH and INCREMENT BY, so HiLo's block size is the sequence's increment, and a unit test checks both numbers against the file.
+  *Amended by [ADR 0027](0027-events-go-through-an-outbox-and-are-sent-at-least-once.md): dbo.OutboxMessages is keyed by each event's own ID, which the app makes, in a nonclustered primary key, and ordered by Position, the database's IDENTITY, which the table is clustered on.*
 - A status is stored as its name, in varchar, with a check constraint that lists the names, and a unit test checks that the list matches the enum.
 - Names are PascalCase, the same as the C# names, such as dbo.Organizations and its CreatedAt column, and every constraint is named, such as PK_Organizations and CK_Organizations_Status.
 - Times are datetime2, in UTC. The app sets them from TimeProvider, and GroundWerkDbContext's conventions mark every time read back as UTC, since datetime2 keeps no kind.
 - Each table has a rowversion column, which EF Core uses as the concurrency token, so an update to a row that changed since it was read fails rather than overwriting it.
+  *Amended by [ADR 0027](0027-events-go-through-an-outbox-and-are-sent-at-least-once.md): dbo.OutboxMessages has no rowversion column, since its one update, OutboxRelay's mark, sets SentAt only where it's still NULL, so a second mark changes nothing.*
 - The dacpac targets Azure SQL Database, where phase 3 deploys it. The AppHost deploys it to SQL Server 2025 instead, so its deploy sets AllowIncompatiblePlatform.
 
 ## Alternatives considered

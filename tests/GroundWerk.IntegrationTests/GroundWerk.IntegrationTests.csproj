@@ -16,6 +16,7 @@
     <PackageReference Include="Microsoft.NET.Test.Sdk" />
     <PackageReference Include="Microsoft.SqlServer.DacFx" />
     <PackageReference Include="Microsoft.Testing.Extensions.CodeCoverage" />
+    <PackageReference Include="Testcontainers.EventHubs" />
     <PackageReference Include="Testcontainers.MsSql" />
     <PackageReference Include="xunit.runner.visualstudio">
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
@@ -26,15 +27,18 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\GroundWerk.Host\GroundWerk.Host.csproj" />
+    <ProjectReference Include="..\..\src\GroundWerk.Workers.OutboxRelay\GroundWerk.Workers.OutboxRelay.csproj" />
     <!-- Built before the tests so its dacpac is ready. -->
     <ProjectReference Include="..\..\src\GroundWerk.Database\GroundWerk.Database.sqlproj" ReferenceOutputAssembly="false" />
   </ItemGroup>
 
   <ItemGroup>
-    <!-- SqlServerFixture reads these from the assembly's metadata. The image and tag come from
-         Directory.Build.props, the same tag the AppHost runs. -->
+    <!-- SqlServerFixture and EventHubsFixture read these from the assembly's metadata. Each image and
+         tag comes from Directory.Build.props, the same tag the AppHost runs. -->
     <AssemblyMetadata Include="DacpacPath" Value="$(DacpacPath)" />
     <AssemblyMetadata Include="SqlServerImage" Value="$(SqlServerImage):$(SqlServerImageTag)" />
+    <AssemblyMetadata Include="EventHubsEmulatorImage" Value="$(EventHubsEmulatorImage):$(EventHubsEmulatorImageTag)" />
+    <AssemblyMetadata Include="AzuriteImage" Value="$(AzuriteImage):$(AzuriteImageTag)" />
   </ItemGroup>
 
 </Project>

@@ -1,5 +1,5 @@
-// F5 starts the AppHost through the Aspire extension, which attaches the debugger to api and jobs
-// as it starts them.
+// F5 starts the AppHost through the Aspire extension, which attaches the debugger to api, jobs and
+// OutboxRelay as it starts them, since it debugs every project resource the AppHost starts.
 {
   "version": "0.2.0",
   "configurations": [

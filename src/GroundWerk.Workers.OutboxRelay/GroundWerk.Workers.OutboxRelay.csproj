@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk.Worker">
+  <!-- The kit's own worker, which sends the outbox's events to Event Hubs. It reads SQL with
+       Microsoft.Data.SqlClient and never references Infrastructure or its DbContext (AGENTS.md). -->
+  <ItemGroup>
+    <PackageReference Include="Azure.Messaging.EventHubs" />
+    <PackageReference Include="GroundWerk.Telemetry" />
+    <PackageReference Include="Microsoft.Data.SqlClient" />
+    <PackageReference Include="OpenTelemetry.Instrumentation.SqlClient" />
+  </ItemGroup>
+</Project>

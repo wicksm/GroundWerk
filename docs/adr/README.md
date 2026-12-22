@@ -32,7 +32,7 @@ Some ADRs cite IDs such as AI-5, CICD-1, GATE-6, CODE-3, OBS-1 and DR-10. They n
 | [ADR 0014](0014-releases-go-to-nuget-org-from-github.md) | Releases also go to nuget.org from GitHub, GroundWerk restores only from there, and only a push job signs in to the feed | Accepted, amended by [ADR 0015](0015-only-version-tags-push-to-the-feed.md) and [ADR 0024](0024-the-maintainer-approves-each-release-to-nuget-org.md) | Yes, as amended |
 | [ADR 0015](0015-only-version-tags-push-to-the-feed.md) | Only a version tag's build pushes to the feed, as its own identity | Accepted | Yes |
 | [ADR 0016](0016-one-identity-applies-terraform-and-a-reviewer-approves.md) | One identity applies Terraform everywhere, and a Reviewer approves each apply | Accepted, amended by [ADR 0020](0020-terraform-state-in-azure-storage-and-a-pinned-apply.md) | Yes, as amended |
-| [ADR 0017](0017-the-dacpac-owns-the-schema.md) | The dacpac owns the schema, and EF Core maps it without migrations | Accepted | Yes |
+| [ADR 0017](0017-the-dacpac-owns-the-schema.md) | The dacpac owns the schema, and EF Core maps it without migrations | Accepted, amended by [ADR 0027](0027-events-go-through-an-outbox-and-are-sent-at-least-once.md) | Yes, as amended |
 | [ADR 0018](0018-how-a-handler-validates-saves-and-is-traced.md) | How a handler validates, saves and is traced | Accepted | Yes |
 | [ADR 0019](0019-endpoints-are-minimal-apis.md) | Endpoints are minimal APIs, one class per resource | Accepted | Yes |
 | [ADR 0020](0020-terraform-state-in-azure-storage-and-a-pinned-apply.md) | Terraform's state lives in Azure Storage outside any root, and the apply runs only the Terraform and providers the repo pins | Accepted | Yes |
@@ -42,3 +42,4 @@ Some ADRs cite IDs such as AI-5, CICD-1, GATE-6, CODE-3, OBS-1 and DR-10. They n
 | [ADR 0024](0024-the-maintainer-approves-each-release-to-nuget-org.md) | The maintainer approves each release to nuget.org | Accepted | Yes |
 | [ADR 0025](0025-the-ai-developer-works-in-a-sub-area-of-each-teams-area.md) | The AI developer works in a sub-area of each team's area | Accepted | Yes |
 | [ADR 0026](0026-integration-tests-run-sql-server-in-a-container.md) | The integration tests run SQL Server in a container, with the dacpac deployed | Accepted | Yes |
+| [ADR 0027](0027-events-go-through-an-outbox-and-are-sent-at-least-once.md) | Events go through an outbox, and OutboxRelay sends each at least once | Accepted | Yes |

@@ -23,6 +23,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\GroundWerk.Host\GroundWerk.Host.csproj" />
+    <ProjectReference Include="..\..\src\GroundWerk.Workers.OutboxRelay\GroundWerk.Workers.OutboxRelay.csproj" />
   </ItemGroup>
 
 </Project>

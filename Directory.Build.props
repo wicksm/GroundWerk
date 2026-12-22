@@ -20,4 +20,16 @@
     <SqlServerImage>mcr.microsoft.com/mssql/server</SqlServerImage>
     <SqlServerImageTag>2025-CU11-ubuntu-24.04</SqlServerImageTag>
   </PropertyGroup>
+  <PropertyGroup>
+    <!-- The Event Hubs emulator's and Azurite's images and tags, kept the same way as SQL Server's: the
+         AppHost reads only each tag, keeping Aspire.Hosting.Azure.EventHubs' and
+         Aspire.Hosting.Azure.Storage's own registry and images, which these match, and the
+         integration tests read both. The tags are specific ones from MCR's lists at
+         https://mcr.microsoft.com/v2/azure-messaging/eventhubs-emulator/tags/list and
+         https://mcr.microsoft.com/v2/azure-storage/azurite/tags/list. -->
+    <EventHubsEmulatorImage>mcr.microsoft.com/azure-messaging/eventhubs-emulator</EventHubsEmulatorImage>
+    <EventHubsEmulatorImageTag>2.2.1</EventHubsEmulatorImageTag>
+    <AzuriteImage>mcr.microsoft.com/azure-storage/azurite</AzuriteImage>
+    <AzuriteImageTag>3.35.0</AzuriteImageTag>
+  </PropertyGroup>
 </Project>

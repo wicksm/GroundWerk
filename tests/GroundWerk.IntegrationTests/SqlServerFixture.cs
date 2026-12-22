@@ -1,4 +1,3 @@
-using System.Reflection;
 using System.Security.Cryptography;
 using GroundWerk.IntegrationTests;
 using Microsoft.Data.SqlClient;
@@ -19,7 +18,7 @@ public sealed class SqlServerFixture : IAsyncLifetime
 {
     private const string DatabaseName = "groundwerk";
 
-    private readonly MsSqlContainer container = new MsSqlBuilder(ReadMetadata("SqlServerImage"))
+    private readonly MsSqlContainer container = new MsSqlBuilder(TestMetadata.Read("SqlServerImage"))
         // Made for each run, so nothing in the repo looks like a secret. SQL Server asks for three
         // kinds of character, and leaving out symbols keeps it safe in a connection string.
         .WithPassword(
@@ -45,7 +44,7 @@ public sealed class SqlServerFixture : IAsyncLifetime
 
         // The dacpac targets Azure SQL Database, so this deploy, to SQL Server 2025, allows the other
         // platform, as the AppHost's does.
-        using var dacpac = DacPackage.Load(ReadMetadata("DacpacPath"));
+        using var dacpac = DacPackage.Load(TestMetadata.Read("DacpacPath"));
         new DacServices(master).Deploy(
             dacpac,
             DatabaseName,
@@ -55,9 +54,4 @@ public sealed class SqlServerFixture : IAsyncLifetime
     }
 
     public ValueTask DisposeAsync() => container.DisposeAsync();
-
-    private static string ReadMetadata(string key) =>
-        typeof(SqlServerFixture).Assembly.GetCustomAttributes<AssemblyMetadataAttribute>()
-            .SingleOrDefault(attribute => attribute.Key == key)?.Value
-        ?? throw new InvalidOperationException($"The tests' assembly has no {key} metadata, which its csproj sets.");
 }
